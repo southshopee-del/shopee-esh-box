@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>蝦皮南倉職安意見箱</title>
+  <style>
+    :root {
+      --primary: #EE4D2D;
+      --primary-dark: #D73211;
+      --primary-light: #FFF5F1;
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --text: #222222;
+      --text-sub: #666666;
+      --border: #E5E5E5;
+      --success: #00BFA5;
+      --danger: #D93025;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* 頂部蝦皮風格橫幅 */
+    .header {
+      background: linear-gradient(135deg, #F53D2D 0%, #FF6633 100%);
+      color: #FFFFFF;
+      padding: 20px 16px 28px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(238, 77, 45, 0.25);
+    }
+    .header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+    .header p { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+
+    /* 主容器 */
+    .container { max-width: 720px; margin: -18px auto 32px; padding: 0 12px; }
+
+    /* 內部專用警語條 */
+    .internal-banner {
+      background: #FFF8E1;
+      border: 1px solid #FFE082;
+      color: #8D6E00;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* 分頁切換列 */
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 4px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-sub);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.3);
+    }
+
+    /* 卡片區塊 */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .required { color: var(--primary); margin-left: 3px; }
+
+    /* 記名 / 不記名切換鈕 */
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-option {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #FAFAFA;
+      transition: all 0.2s;
+    }
+    .mode-option.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    .privacy-badge {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #166534;
+    }
+    .named-badge {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #1E40AF;
+    }
+
+    /* 身分別四選一 */
+    .identity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 600px) { .identity-grid { grid-template-columns: repeat(4, 1fr); } }
+    .identity-opt {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #FAFAFA;
+      transition: all 0.2s;
+    }
+    .identity-opt.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    /* 輸入框與下拉選單 */
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    textarea.form-control { min-height: 135px; resize: vertical; }
+
+    /* 人機料法環引導 */
+    .guide-hint { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
+    .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .chip-btn {
+      border: 1px solid #FFD2C7;
+      background: #FFF5F1;
+      color: #D73211;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .chip-btn:active { transform: scale(0.96); }
+
+    /* 響應式兩欄 */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .card { padding: 26px 28px; }
+      .header h1 { font-size: 26px; }
+    }
+
+    /* 急迫性卡片 */
+    .urgency-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .urgency-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .urgency-card.active-normal { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .urgency-card.active-high { border-color: var(--danger); background: #FEF2F2; color: var(--danger); }
+
+    /* 自訂查詢帳密區塊 */
+    .auth-box {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .pwd-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
+    .pwd-ok { color: #166534; }
+    .pwd-err { color: var(--danger); }
+
+    /* 檔案上傳區 */
+    .upload-box {
+      border: 2px dashed #CCCCCC;
+      border-radius: 10px;
+      padding: 20px 14px;
+      text-align: center;
+      background: #FAFAFA;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .upload-box:hover { border-color: var(--primary); }
+    .upload-hint { font-size: 12.5px; color: var(--text-sub); margin-top: 6px; }
+    .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F9F9F9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .file-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .file-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; background: #EEE; flex-shrink: 0; }
+    .file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+    .btn-del { background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer; padding: 4px 8px; font-size: 14px; }
+
+    /* 法規聲明 */
+    .legal-box { background: #FAFAFA; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
+    .legal-box summary {
+      font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    .legal-box summary::after { content: '展開全文 ▾'; font-size: 12px; color: var(--primary); font-weight: 600; }
+    .legal-box[open] summary::after { content: '收合 ▴'; }
+    .legal-content { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text-sub); line-height: 1.65; }
+    .legal-content ol { margin: 0; padding-left: 18px; }
+    .legal-content li { margin-bottom: 6px; }
+    .agree-label {
+      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
+      padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .agree-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+
+    /* 主按鈕 */
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #FFFFFF; border: none; border-radius: 10px;
+      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(238, 77, 45, 0.28); transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { background: #CCCCCC; box-shadow: none; cursor: not-allowed; }
+
+    /* 查詢區塊 */
+    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .sub-tab-btn {
+      border: 1.5px solid var(--border); background: #FAFAFA; color: var(--text-sub);
+      padding: 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .sub-tab-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+    .search-bar { display: flex; gap: 8px; }
+    .search-bar .form-control { flex: 1; text-transform: uppercase; }
+    .search-bar .btn-primary { width: auto; padding: 0 22px; white-space: nowrap; }
+
+    .case-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+      background: #FFFFFF;
+    }
+    .stepper { display: flex; justify-content: space-between; position: relative; margin: 18px 0 20px; }
+    .stepper::before { content: ''; position: absolute; top: 14px; left: 15%; right: 15%; height: 3px; background: #E5E5E5; z-index: 1; }
+    .step { position: relative; z-index: 2; text-align: center; flex: 1; }
+    .step-dot {
+      width: 30px; height: 30px; line-height: 30px; border-radius: 50%;
+      background: #E5E5E5; color: #888888; font-weight: 700; font-size: 13px; margin: 0 auto 6px;
+    }
+    .step.done .step-dot { background: var(--primary); color: #FFFFFF; }
+    .step.done-final .step-dot { background: var(--success); color: #FFFFFF; }
+    .step-label { font-size: 12.5px; color: var(--text-sub); font-weight: 600; }
+
+    .reply-box {
+      background: var(--primary-light); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; margin-top: 10px;
+    }
+
+    /* 彈出視窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #FFFFFF; border-radius: 14px; max-width: 400px; width: 100%;
+      padding: 24px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    .case-code-box {
+      background: #FFF5F1; border: 1.5px dashed var(--primary); color: var(--primary);
+      font-size: 22px; font-weight: 800; padding: 14px; border-radius: 10px; margin: 14px 0; letter-spacing: 1px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🛡️ 蝦皮南倉職安意見箱</h1>
+    <p>安全由你我守護・支援匿名填報與即時進度追蹤</p>
+  </div>
+
+  <div class="container">
+    <div class="internal-banner">
+      ⚠️ 內部專用：本意見箱僅供於蝦皮作業現場之同仁填報使用，請勿將本連結轉傳或外流至外部人員。
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSubmit" onclick="switchTab('submit')">📝 意見填報</button>
+      <button class="tab-btn" id="tabQuery" onclick="switchTab('query')">🔍 進度查詢</button>
+    </div>
+
+    <!-- ================= 分頁 1：意見填報 ================= -->
+    <div id="viewSubmit" class="card">
+      <form id="feedbackForm" onsubmit="handleSubmit(event)">
+        <!-- 記名 / 不記名 -->
+        <div class="form-group">
+          <label class="form-label">提報方式</label>
+          <div class="mode-switch">
+            <div class="mode-option active" id="modeAnon" onclick="setMode('不記名')">🕵️ 不記名</div>
+            <div class="mode-option" id="modeNamed" onclick="setMode('記名')">👤 記名</div>
+          </div>
+          <div class="privacy-badge" id="privacyBadge">
+            🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。
+          </div>
+          <div class="named-badge hidden" id="namedBadge">
+            📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認、改善進度聯繫及優良提案獎勵」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
+          </div>
+        </div>
+
+        <!-- 身分別 -->
+        <div class="form-group">
+          <label class="form-label">身分別<span class="required">*</span></label>
+          <div class="identity-grid">
+            <div class="identity-opt" data-val="正職" onclick="setIdentity('正職')">正職</div>
+            <div class="identity-opt" data-val="長派" onclick="setIdentity('長派')">長派</div>
+            <div class="identity-opt" data-val="臨派" onclick="setIdentity('臨派')">臨派</div>
+            <div class="identity-opt" data-val="不便透漏" onclick="setIdentity('不便透漏')">不便透漏</div>
+          </div>
+        </div>
+
+        <!-- 記名欄位 -->
+        <div id="namedFields" class="hidden">
+          <div class="grid-2 form-group">
+            <div>
+              <label class="form-label">姓名<span class="required">*</span></label>
+              <input type="text" id="name" class="form-control" placeholder="請輸入您的姓名">
+            </div>
+            <div>
+              <label class="form-label">部門／單位<span class="required">*</span></label>
+              <input type="text" id="dept" class="form-control" placeholder="例：理貨部 / 進貨組">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">聯絡方式（手機、分機或 Email）</label>
+            <input type="text" id="contact" class="form-control" placeholder="方便職安人員與您確認細節或發放獎勵">
+          </div>
+        </div>
+
+        <!-- 廠區與分類 -->
+        <div class="grid-2 form-group">
+          <div>
+            <label class="form-label">發生廠區／區域<span class="required">*</span></label>
+            <select id="site" class="form-control" required onchange="toggleOtherSite()">
+              <option value="">請選擇廠區</option>
+              <option value="安南一倉">安南一倉</option>
+              <option value="安南二倉">安南二倉</option>
+              <option value="安南三倉">安南三倉</option>
+              <option value="永康倉">永康倉</option>
+              <option value="其他區域">其他區域</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">議題分類<span class="required">*</span></label>
+            <select id="category" class="form-control" required>
+              <option value="">請選擇分類</option>
+              <option value="環境與設備危害">環境與設備危害</option>
+              <option value="搬運機具與動線安全">搬運機具與動線安全</option>
+              <option value="作業流程改善">作業流程改善</option>
+              <option value="個人防護具建議">個人防護具建議</option>
+              <option value="消防與緊急應變">消防與緊急應變</option>
+              <option value="優良安全表揚">優良安全表揚</option>
+              <option value="其他建議">其他建議</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 選擇「其他區域」時展開 -->
+        <div id="otherSiteWrap" class="form-group hidden">
+          <label class="form-label">請手動填入明確地點<span class="required">*</span></label>
+          <input type="text" id="otherSite" class="form-control" placeholder="例：戶外停車場、警衛室、吸菸區、二樓辦公室">
+        </div>
+
+        <!-- 急迫性 -->
+        <div class="form-group">
+          <label class="form-label">急迫性程度<span class="required">*</span></label>
+          <div class="urgency-group">
+            <div class="urgency-card active-normal" id="urgNormal" onclick="setUrgency('一般建議')">📋 一般建議</div>
+            <div class="urgency-card" id="urgHigh" onclick="setUrgency('高風險立即危害')">🚨 高風險立即危害</div>
+          </div>
+        </div>
+
+        <!-- 意見內容 + 人機料法環 -->
+        <div class="form-group">
+          <label class="form-label">意見描述與改善建議<span class="required">*</span></label>
+          <div class="guide-hint">💡 不知道怎麼寫？可點擊下方「人、機、料、法、環」標籤快速帶入引導格式（可複選或自由發揮）：</div>
+          <div class="guide-chips">
+            <button type="button" class="chip-btn" onclick="insertGuide('【人-人員行為／防護具】現場狀況：')">👤 人（人員／防護具）</button>
+            <button type="button" class="chip-btn" onclick="insertGuide('【機-機具設備】設備名稱與異常現象：')">🚜 機（機具／堆高機）</button>
+            <button type="button" class="chip-btn" onclick="insertGuide('【料-貨物堆疊／包材】異常位置與狀況：')">📦 料（貨物／包材）</button>
+            <button type="button" class="chip-btn" onclick="insertGuide('【法-作業流程／SOP】建議調整內容：')">📋 法（流程／SOP）</button>
+            <button type="button" class="chip-btn" onclick="insertGuide('【環-現場環境／動線】確切區域與危害：')">🏢 環（環境／照明動線）</button>
+          </div>
+          <textarea id="content" class="form-control" required placeholder="請詳述發生地點、狀況描述或您的改善建議..."></textarea>
+        </div>
+
+        <!-- 佐證上傳 -->
+        <div class="form-group">
+          <label class="form-label">上傳佐證照片或文件（選填，最多 5 個檔案）</label>
+          <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 26px;">📷 📎</div>
+            <div style="font-weight: 600; color: var(--primary); margin-top: 4px;">點擊拍照、選擇照片或上傳文件</div>
+            <div class="upload-hint">支援 JPG/PNG 照片（自動壓縮）及 PDF/Word/Excel（單檔上限 8MB）</div>
+          </div>
+          <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles(this.files)">
+          <div id="fileList" class="file-list"></div>
+        </div>
+
+        <!-- 自訂查詢帳密 -->
+        <div class="auth-box">
+          <label class="form-label" style="margin-bottom: 4px;">🔑 設定自訂查詢帳密（選填，防忘記案件查詢碼）</label>
+          <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px;">
+            若擔心遺失查詢碼，可自訂一組帳號密碼（密碼將加密儲存），未來可用此帳密一次查詢名下所有案件進度。
+          </div>
+          <div class="grid-2">
+            <div>
+              <input type="text" id="queryAccount" class="form-control" placeholder="自訂帳號／代號（至少 4 碼）" oninput="checkPasswordLive()">
+            </div>
+            <div>
+              <input type="password" id="queryPassword" class="form-control" placeholder="自訂密碼（至少 6 碼，含英數）" oninput="checkPasswordLive()">
+            </div>
+          </div>
+          <div id="pwdStatus" class="pwd-status"></div>
+        </div>
+
+        <!-- 內部使用與法規聲明 -->
+        <details class="legal-box">
+          <summary>📜 內部使用與法規聲明（請詳閱）</summary>
+          <div class="legal-content">
+            <ol>
+              <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
+              <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證、改善追蹤及提案獎勵」之特定目的使用，絕不外洩或挪作他用。</li>
+              <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
+            </ol>
+          </div>
+          <label class="agree-label" onclick="event.stopPropagation()">
+            <input type="checkbox" id="agreeCheck" required>
+            <span>我已閱讀並同意上述【內部使用與法規聲明】<span class="required">*</span></span>
+          </label>
+        </details>
+
+        <button type="submit" id="submitBtn" class="btn-primary">送出職安意見</button>
+      </form>
+    </div>
+
+    <!-- ================= 分頁 2：進度查詢 ================= -->
+    <div id="viewQuery" class="card hidden">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="qModeCode" onclick="switchQueryMode('code')">🔍 依案件查詢碼</button>
+        <button type="button" class="sub-tab-btn" id="qModeAuth" onclick="switchQueryMode('auth')">🔑 依自訂帳密</button>
+      </div>
+
+      <!-- 查詢方式 A：查詢碼 -->
+      <div id="qPanelCode" class="form-group">
+        <label class="form-label">請輸入您的案件查詢碼</label>
+        <div class="search-bar">
+          <input type="text" id="queryInput" class="form-control" placeholder="例：ESH-20261209-A3F9">
+          <button type="button" id="queryCodeBtn" class="btn-primary" onclick="handleQueryByCode()">查詢</button>
+        </div>
+      </div>
+
+      <!-- 查詢方式 B：自訂帳密 -->
+      <div id="qPanelAuth" class="form-group hidden">
+        <label class="form-label">請輸入您填報時設定的查詢帳密</label>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <input type="text" id="qAccInput" class="form-control" placeholder="查詢帳號">
+          <input type="password" id="qPwdInput" class="form-control" placeholder="查詢密碼">
+        </div>
+        <button type="button" id="queryAuthBtn" class="btn-primary" onclick="handleQueryByAuth()">登入查詢所有案件</button>
+      </div>
+
+      <div id="queryResultList"></div>
+      <div id="queryError" class="hidden" style="color: var(--danger); font-size: 14px; text-align: center; padding: 16px 0;"></div>
+    </div>
+  </div>
+
+  <!-- 送出成功彈窗 -->
+  <div id="successModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="font-size: 42px;">✅</div>
+      <h3 style="margin: 8px 0 4px;">意見已成功送出！</h3>
+      <p style="font-size: 13.5px; color: var(--text-sub); margin: 0;">請截圖或複製下方查詢碼，以便隨時追蹤處理進度：</p>
+      <div class="case-code-box" id="modalCaseId"></div>
+      <button type="button" class="btn-primary" onclick="copyCaseId()" style="margin-bottom: 10px;">📋 一鍵複製查詢碼</button>
+      <button type="button" onclick="closeModal()" style="width: 100%; background: #EEEEEE; color: #333; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer;">關閉並返回</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz8ued1y5n2R8wlOLkYQRjSER7MIZxpT0hUtIkBe7ojqIRCbe0w4_lXccp_HpoSzOtVzQ/exec';
+
+    let currentMode = '不記名';
+    let currentIdentity = '';
+    let currentUrgency = '一般建議';
+    let attachedFiles = [];
+    const MAX_FILES = 5;
+    const MAX_DOC_MB = 8;
+
+    async function callGasApi(bodyObj) {
+      if (!GAS_API_URL || !GAS_API_URL.startsWith('http')) {
+        throw new Error('系統尚未設定後端 API 網址，請聯繫管理員。');
+      }
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!res.ok) {
+        throw new Error('連線異常 (HTTP ' + res.status + ')');
+      }
+      return await res.json();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabSubmit').classList.toggle('active', tab === 'submit');
+      document.getElementById('tabQuery').classList.toggle('active', tab === 'query');
+      document.getElementById('viewSubmit').classList.toggle('hidden', tab !== 'submit');
+      document.getElementById('viewQuery').classList.toggle('hidden', tab !== 'query');
+    }
+
+    function switchQueryMode(mode) {
+      document.getElementById('qModeCode').classList.toggle('active', mode === 'code');
+      document.getElementById('qModeAuth').classList.toggle('active', mode === 'auth');
+      document.getElementById('qPanelCode').classList.toggle('hidden', mode !== 'code');
+      document.getElementById('qPanelAuth').classList.toggle('hidden', mode !== 'auth');
+      document.getElementById('queryResultList').innerHTML = '';
+      document.getElementById('queryError').classList.add('hidden');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeAnon').classList.toggle('active', mode === '不記名');
+      document.getElementById('modeNamed').classList.toggle('active', mode === '記名');
+      document.getElementById('privacyBadge').classList.toggle('hidden', mode !== '不記名');
+      document.getElementById('namedBadge').classList.toggle('hidden', mode !== '記名');
+      document.getElementById('namedFields').classList.toggle('hidden', mode !== '記名');
+      document.getElementById('name').required = (mode === '記名');
+      document.getElementById('dept').required = (mode === '記名');
+    }
+
+    function setIdentity(val) {
+      currentIdentity = val;
+      document.querySelectorAll('.identity-opt').forEach(el => {
+        el.classList.toggle('active', el.dataset.val === val);
+      });
+    }
+
+    function toggleOtherSite() {
+      const isOther = document.getElementById('site').value === '其他區域';
+      document.getElementById('otherSiteWrap').classList.toggle('hidden', !isOther);
+      document.getElementById('otherSite').required = isOther;
+      if (!isOther) document.getElementById('otherSite').value = '';
+    }
+
+    function setUrgency(level) {
+      currentUrgency = level;
+      document.getElementById('urgNormal').className = 'urgency-card' + (level === '一般建議' ? ' active-normal' : '');
+      document.getElementById('urgHigh').className = 'urgency-card' + (level === '高風險立即危害' ? ' active-high' : '');
+    }
+
+    function insertGuide(prefix) {
+      const ta = document.getElementById('content');
+      const val = ta.value;
+      const sep = val && !val.endsWith('\n') ? '\n' : '';
+      ta.value = val + sep + prefix;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+
+    function validatePasswordFrontend(acc, pwd) {
+      if (pwd.length < 6) return '密碼長度至少需 6 碼。';
+      if (!/[A-Za-z]/.test(pwd) || !/[0-9]/.test(pwd)) return '密碼須同時包含「英文字母」與「數字」（不可純數字）。';
+      if (acc && pwd.toLowerCase() === acc.toLowerCase()) return '密碼不可與帳號相同。';
+      if (/(.)\1{3,}/.test(pwd)) return '密碼不可包含連續 4 個相同字元（如 0000、aaaa）。';
+      const weak = ['0123', '1234', '2345', '3456', '4567', '5678', '6789', '9876', '8765', '4321', 'abcd', 'qwer', 'asdf', 'zxcv', 'password'];
+      const lower = pwd.toLowerCase();
+      for (const w of weak) {
+        if (lower.includes(w)) return '密碼過於簡單（請勿包含 1234、abcd、qwer 等連續字元）。';
+      }
+      return '';
+    }
+
+    function checkPasswordLive() {
+      const acc = document.getElementById('queryAccount').value.trim();
+      const pwd = document.getElementById('queryPassword').value.trim();
+      const el = document.getElementById('pwdStatus');
+      if (!acc && !pwd) { el.textContent = ''; return; }
+      if (acc.length < 4) {
+        el.className = 'pwd-status pwd-err';
+        el.textContent = '⚠️ 帳號至少需 4 碼';
+        return;
+      }
+      const err = validatePasswordFrontend(acc, pwd);
+      if (err) {
+        el.className = 'pwd-status pwd-err';
+        el.textContent = '⚠️ ' + err;
+      } else {
+        el.className = 'pwd-status pwd-ok';
+        el.textContent = '✅ 帳密格式符合安全標準';
+      }
+    }
+
+    async function handleFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (attachedFiles.length >= MAX_FILES) { alert(`最多只能上傳 ${MAX_FILES} 個檔案。`); break; }
+        if (file.type.startsWith('image/')) {
+          try { attachedFiles.push(await compressImage(file, 1600, 0.8)); }
+          catch (err) { alert(`圖片 ${file.name} 處理失敗，請重新選擇。`); }
+        } else {
+          if (file.size > MAX_DOC_MB * 1024 * 1024) { alert(`檔案 ${file.name} 超過 ${MAX_DOC_MB}MB 上限。`); continue; }
+          const base64 = await readFileAsBase64(file);
+          attachedFiles.push({ name: file.name, mimeType: file.type || 'application/octet-stream', base64, previewUrl: '' });
+        }
+      }
+      document.getElementById('fileInput').value = '';
+      renderFileList();
+    }
+
+    function compressImage(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({ name: file.name.replace(/\.[^/.]+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: dataUrl.split(',')[1], previewUrl: dataUrl });
+          };
+          img.onerror = reject; img.src = e.target.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFileList() {
+      const container = document.getElementById('fileList');
+      container.innerHTML = '';
+      attachedFiles.forEach((f, idx) => {
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        const thumb = f.previewUrl ? `<img src="${f.previewUrl}" class="file-thumb">` : `<div class="file-thumb" style="display:flex;align-items:center;justify-content:center;font-size:18px;">📄</div>`;
+        div.innerHTML = `<div class="file-info">${thumb}<span class="file-name">${escapeHtml(f.name)}</span></div><button type="button" class="btn-del" onclick="removeFile(${idx})">✕</button>`;
+        container.appendChild(div);
+      });
+    }
+
+    function removeFile(idx) { attachedFiles.splice(idx, 1); renderFileList(); }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (!currentIdentity) return alert('請先選擇您的「身分別」。');
+
+      const qAcc = document.getElementById('queryAccount').value.trim();
+      const qPwd = document.getElementById('queryPassword').value.trim();
+      if (qAcc || qPwd) {
+        if (qAcc.length < 4) return alert('自訂查詢帳號至少需 4 碼。');
+        const pwdErr = validatePasswordFrontend(qAcc, qPwd);
+        if (pwdErr) return alert(pwdErr);
+      }
+
+      const agreed = document.getElementById('agreeCheck').checked;
+      if (!agreed) return alert('請先勾選同意【內部使用與法規聲明】。');
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '資料傳送中，請稍候...';
+
+      const payload = {
+        mode: currentMode,
+        identity: currentIdentity,
+        name: document.getElementById('name').value,
+        dept: document.getElementById('dept').value,
+        contact: document.getElementById('contact').value,
+        site: document.getElementById('site').value,
+        otherSite: document.getElementById('otherSite').value,
+        category: document.getElementById('category').value,
+        urgency: currentUrgency,
+        content: document.getElementById('content').value,
+        queryAccount: qAcc,
+        queryPassword: qPwd,
+        agreed: agreed,
+        files: attachedFiles.map(f => ({ name: f.name, mimeType: f.mimeType, base64: f.base64 }))
+      };
+
+      try {
+        const res = await callGasApi({ action: 'submit', payload: payload });
+        if (res.success) {
+          document.getElementById('modalCaseId').textContent = res.caseId;
+          document.getElementById('successModal').classList.add('show');
+          document.getElementById('feedbackForm').reset();
+          attachedFiles = [];
+          renderFileList();
+          setMode('不記名');
+          setIdentity('');
+          setUrgency('一般建議');
+          toggleOtherSite();
+          document.getElementById('pwdStatus').textContent = '';
+        } else {
+          alert(res.message || '提交失敗，請重試。');
+        }
+      } catch (err) {
+        alert('網路或系統異常：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '送出職安意見';
+      }
+    }
+
+    function copyCaseId() {
+      const code = document.getElementById('modalCaseId').textContent;
+      navigator.clipboard.writeText(code).then(() => alert('已複製查詢碼：' + code));
+    }
+    function closeModal() { document.getElementById('successModal').classList.remove('show'); }
+
+    async function handleQueryByCode() {
+      const code = document.getElementById('queryInput').value.trim();
+      if (!code) return alert('請輸入案件查詢碼');
+      const btn = document.getElementById('queryCodeBtn');
+      btn.disabled = true; btn.textContent = '查詢中...';
+      document.getElementById('queryResultList').innerHTML = '';
+      document.getElementById('queryError').classList.add('hidden');
+
+      try {
+        const res = await callGasApi({ action: 'queryCode', caseId: code });
+        renderQueryResults(res);
+      } catch (err) {
+        alert('查詢失敗：' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = '查詢';
+      }
+    }
+
+    async function handleQueryByAuth() {
+      const acc = document.getElementById('qAccInput').value.trim();
+      const pwd = document.getElementById('qPwdInput').value.trim();
+      if (!acc || !pwd) return alert('請輸入查詢帳號與密碼');
+      const btn = document.getElementById('queryAuthBtn');
+      btn.disabled = true; btn.textContent = '查詢中...';
+      document.getElementById('queryResultList').innerHTML = '';
+      document.getElementById('queryError').classList.add('hidden');
+
+      try {
+        const res = await callGasApi({ action: 'queryAuth', account: acc, password: pwd });
+        renderQueryResults(res);
+      } catch (err) {
+        alert('查詢失敗：' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = '登入查詢所有案件';
+      }
+    }
+
+    function renderQueryResults(res) {
+      const listEl = document.getElementById('queryResultList');
+      const errEl = document.getElementById('queryError');
+      if (!res.success) {
+        errEl.textContent = res.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      listEl.innerHTML = res.list.map(d => {
+        const isHigh = d.urgency === '高風險立即危害';
+        const urgStyle = isHigh ? 'background:#FEF2F2;color:#D93025;' : 'background:#FFF5F1;color:#EE4D2D;';
+        const s1 = 'done';
+        const s2 = (d.status === '處理中' || d.status === '已結案') ? 'done' : '';
+        const s3 = (d.status === '已結案') ? 'done-final' : '';
+        const photoHtml = d.afterPhotoUrl
+          ? `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`
+          : '';
+        return `
+          <div class="case-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:16px;color:var(--primary);">${escapeHtml(d.caseId)}</strong>
+              <span style="font-size:12px;padding:3px 10px;border-radius:20px;font-weight:600;${urgStyle}">${escapeHtml(d.urgency)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-sub);margin-top:6px;">
+              ${escapeHtml(d.submitTime)} ｜ ${escapeHtml(d.site)} ｜ ${escapeHtml(d.category)}
+            </div>
+            <div class="stepper">
+              <div class="step ${s1}"><div class="step-dot">1</div><div class="step-label">待處理</div></div>
+              <div class="step ${s2}"><div class="step-dot">2</div><div class="step-label">處理中</div></div>
+              <div class="step ${s3}"><div class="step-dot">3</div><div class="step-label">已結案</div></div>
+            </div>
+            <div style="font-size:14px;font-weight:600;">職安室處理回覆：</div>
+            <div class="reply-box">${escapeHtml(d.reply)}</div>
+            ${photoHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
