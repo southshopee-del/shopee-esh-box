@@ -77,6 +77,7 @@
       color: var(--text-sub);
       border-radius: 9px;
       cursor: pointer;
+      touch-action: manipulation;
       transition: all 0.2s ease;
     }
     .tab-btn.active {
@@ -101,11 +102,14 @@
     /* 記名 / 不記名切換鈕 */
     .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mode-option {
+      width: 100%;
+      font-family: inherit;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 12px 10px;
       text-align: center;
       cursor: pointer;
+      touch-action: manipulation;
       font-size: 14px;
       font-weight: 600;
       color: var(--text-sub);
@@ -137,11 +141,14 @@
     .identity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (min-width: 600px) { .identity-grid { grid-template-columns: repeat(4, 1fr); } }
     .identity-opt {
+      width: 100%;
+      font-family: inherit;
       border: 1.5px solid var(--border);
       border-radius: 8px;
       padding: 10px 8px;
       text-align: center;
       cursor: pointer;
+      touch-action: manipulation;
       font-size: 14px;
       font-weight: 600;
       color: var(--text-sub);
@@ -170,6 +177,7 @@
     .guide-hint { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
     .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
     .chip-btn {
+      font-family: inherit;
       border: 1px solid #FFD2C7;
       background: #FFF5F1;
       color: #D73211;
@@ -178,6 +186,7 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
       transition: all 0.15s;
     }
     .chip-btn:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
@@ -194,13 +203,18 @@
     /* 急迫性卡片 */
     .urgency-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .urgency-card {
+      width: 100%;
+      font-family: inherit;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       text-align: center;
       cursor: pointer;
+      touch-action: manipulation;
       font-size: 14px;
       font-weight: 600;
+      background: #FAFAFA;
+      color: var(--text-sub);
       transition: all 0.2s;
     }
     .urgency-card.active-normal { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
@@ -226,6 +240,7 @@
       text-align: center;
       background: #FAFAFA;
       cursor: pointer;
+      touch-action: manipulation;
       transition: border-color 0.2s;
     }
     .upload-box:hover { border-color: var(--primary); }
@@ -248,12 +263,13 @@
 
     /* 法規聲明 */
     .legal-box { background: #FAFAFA; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
-    .legal-box summary {
+    .legal-box details summary {
       font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer;
       list-style: none; display: flex; justify-content: space-between; align-items: center;
     }
-    .legal-box summary::after { content: '展開全文 ▾'; font-size: 12px; color: var(--primary); font-weight: 600; }
-    .legal-box[open] summary::after { content: '收合 ▴'; }
+    .legal-box details summary::-webkit-details-marker { display: none; }
+    .legal-box details summary::after { content: '展開全文 ▾'; font-size: 12px; color: var(--primary); font-weight: 600; }
+    .legal-box details[open] summary::after { content: '收合 ▴'; }
     .legal-content { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text-sub); line-height: 1.65; }
     .legal-content ol { margin: 0; padding-left: 18px; }
     .legal-content li { margin-bottom: 6px; }
@@ -266,7 +282,7 @@
     /* 主按鈕 */
     .btn-primary {
       width: 100%; background: var(--primary); color: #FFFFFF; border: none; border-radius: 10px;
-      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation;
       box-shadow: 0 4px 10px rgba(238, 77, 45, 0.28); transition: background 0.2s, transform 0.1s;
     }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -276,8 +292,9 @@
     /* 查詢區塊 */
     .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .sub-tab-btn {
+      font-family: inherit;
       border: 1.5px solid var(--border); background: #FAFAFA; color: var(--text-sub);
-      padding: 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      padding: 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; touch-action: manipulation;
     }
     .sub-tab-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
 
@@ -338,19 +355,19 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabSubmit" onclick="switchTab('submit')">📝 意見填報</button>
-      <button class="tab-btn" id="tabQuery" onclick="switchTab('query')">🔍 進度查詢</button>
+      <button type="button" class="tab-btn active" id="tabSubmit" onclick="switchTab('submit')">📝 意見填報</button>
+      <button type="button" class="tab-btn" id="tabQuery" onclick="switchTab('query')">🔍 進度查詢</button>
     </div>
 
     <!-- ================= 分頁 1：意見填報 ================= -->
     <div id="viewSubmit" class="card">
-      <form id="feedbackForm" onsubmit="handleSubmit(event)">
+      <form id="feedbackForm" novalidate onsubmit="handleSubmit(event)">
         <!-- 記名 / 不記名 -->
         <div class="form-group">
           <label class="form-label">提報方式</label>
           <div class="mode-switch">
-            <div class="mode-option active" id="modeAnon" onclick="setMode('不記名')">🕵️ 不記名</div>
-            <div class="mode-option" id="modeNamed" onclick="setMode('記名')">👤 記名</div>
+            <button type="button" class="mode-option active" id="modeAnon" onclick="setMode('不記名')">🕵️ 不記名</button>
+            <button type="button" class="mode-option" id="modeNamed" onclick="setMode('記名')">👤 記名</button>
           </div>
           <div class="privacy-badge" id="privacyBadge">
             🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。
@@ -361,13 +378,13 @@
         </div>
 
         <!-- 身分別 -->
-        <div class="form-group">
+        <div class="form-group" id="identityGroup">
           <label class="form-label">身分別<span class="required">*</span></label>
           <div class="identity-grid">
-            <div class="identity-opt" data-val="正職" onclick="setIdentity('正職')">正職</div>
-            <div class="identity-opt" data-val="長派" onclick="setIdentity('長派')">長派</div>
-            <div class="identity-opt" data-val="臨派" onclick="setIdentity('臨派')">臨派</div>
-            <div class="identity-opt" data-val="不便透漏" onclick="setIdentity('不便透漏')">不便透漏</div>
+            <button type="button" class="identity-opt" data-val="正職" onclick="setIdentity('正職')">正職</button>
+            <button type="button" class="identity-opt" data-val="長派" onclick="setIdentity('長派')">長派</button>
+            <button type="button" class="identity-opt" data-val="臨派" onclick="setIdentity('臨派')">臨派</button>
+            <button type="button" class="identity-opt" data-val="不便透漏" onclick="setIdentity('不便透漏')">不便透漏</button>
           </div>
         </div>
 
@@ -393,7 +410,7 @@
         <div class="grid-2 form-group">
           <div>
             <label class="form-label">發生廠區／區域<span class="required">*</span></label>
-            <select id="site" class="form-control" required onchange="toggleOtherSite()">
+            <select id="site" class="form-control" onchange="toggleOtherSite()">
               <option value="">請選擇廠區</option>
               <option value="安南一倉">安南一倉</option>
               <option value="安南二倉">安南二倉</option>
@@ -404,7 +421,7 @@
           </div>
           <div>
             <label class="form-label">議題分類<span class="required">*</span></label>
-            <select id="category" class="form-control" required>
+            <select id="category" class="form-control">
               <option value="">請選擇分類</option>
               <option value="環境與設備危害">環境與設備危害</option>
               <option value="搬運機具與動線安全">搬運機具與動線安全</option>
@@ -427,8 +444,8 @@
         <div class="form-group">
           <label class="form-label">急迫性程度<span class="required">*</span></label>
           <div class="urgency-group">
-            <div class="urgency-card active-normal" id="urgNormal" onclick="setUrgency('一般建議')">📋 一般建議</div>
-            <div class="urgency-card" id="urgHigh" onclick="setUrgency('高風險立即危害')">🚨 高風險立即危害</div>
+            <button type="button" class="urgency-card active-normal" id="urgNormal" onclick="setUrgency('一般建議')">📋 一般建議</button>
+            <button type="button" class="urgency-card" id="urgHigh" onclick="setUrgency('高風險立即危害')">🚨 高風險立即危害</button>
           </div>
         </div>
 
@@ -443,7 +460,7 @@
             <button type="button" class="chip-btn" onclick="insertGuide('【法-作業流程／SOP】建議調整內容：')">📋 法（流程／SOP）</button>
             <button type="button" class="chip-btn" onclick="insertGuide('【環-現場環境／動線】確切區域與危害：')">🏢 環（環境／照明動線）</button>
           </div>
-          <textarea id="content" class="form-control" required placeholder="請詳述發生地點、狀況描述或您的改善建議..."></textarea>
+          <textarea id="content" class="form-control" placeholder="請詳述發生地點、狀況描述或您的改善建議..."></textarea>
         </div>
 
         <!-- 佐證上傳 -->
@@ -476,20 +493,22 @@
         </div>
 
         <!-- 內部使用與法規聲明 -->
-        <details class="legal-box">
-          <summary>📜 內部使用與法規聲明（請詳閱）</summary>
-          <div class="legal-content">
-            <ol>
-              <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
-              <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證、改善追蹤及提案獎勵」之特定目的使用，絕不外洩或挪作他用。</li>
-              <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
-            </ol>
-          </div>
-          <label class="agree-label" onclick="event.stopPropagation()">
-            <input type="checkbox" id="agreeCheck" required>
+        <div class="legal-box">
+          <details>
+            <summary>📜 內部使用與法規聲明（請詳閱）</summary>
+            <div class="legal-content">
+              <ol>
+                <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
+                <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證、改善追蹤及提案獎勵」之特定目的使用，絕不外洩或挪作他用。</li>
+                <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
+              </ol>
+            </div>
+          </details>
+          <label class="agree-label">
+            <input type="checkbox" id="agreeCheck">
             <span>我已閱讀並同意上述【內部使用與法規聲明】<span class="required">*</span></span>
           </label>
-        </details>
+        </div>
 
         <button type="submit" id="submitBtn" class="btn-primary">送出職安意見</button>
       </form>
@@ -563,6 +582,16 @@
       return await res.json();
     }
 
+    function focusField(el, msg) {
+      alert(msg);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof el.focus === 'function') {
+          setTimeout(() => el.focus(), 250);
+        }
+      }
+    }
+
     function switchTab(tab) {
       document.getElementById('tabSubmit').classList.toggle('active', tab === 'submit');
       document.getElementById('tabQuery').classList.toggle('active', tab === 'query');
@@ -586,8 +615,6 @@
       document.getElementById('privacyBadge').classList.toggle('hidden', mode !== '不記名');
       document.getElementById('namedBadge').classList.toggle('hidden', mode !== '記名');
       document.getElementById('namedFields').classList.toggle('hidden', mode !== '記名');
-      document.getElementById('name').required = (mode === '記名');
-      document.getElementById('dept').required = (mode === '記名');
     }
 
     function setIdentity(val) {
@@ -600,7 +627,6 @@
     function toggleOtherSite() {
       const isOther = document.getElementById('site').value === '其他區域';
       document.getElementById('otherSiteWrap').classList.toggle('hidden', !isOther);
-      document.getElementById('otherSite').required = isOther;
       if (!isOther) document.getElementById('otherSite').value = '';
     }
 
@@ -715,18 +741,57 @@
 
     async function handleSubmit(e) {
       e.preventDefault();
-      if (!currentIdentity) return alert('請先選擇您的「身分別」。');
 
-      const qAcc = document.getElementById('queryAccount').value.trim();
-      const qPwd = document.getElementById('queryPassword').value.trim();
-      if (qAcc || qPwd) {
-        if (qAcc.length < 4) return alert('自訂查詢帳號至少需 4 碼。');
-        const pwdErr = validatePasswordFrontend(qAcc, qPwd);
-        if (pwdErr) return alert(pwdErr);
+      // 明確逐欄驗證並自動定位，避免 iOS LINE 內建瀏覽器原生驗證靜默無反應
+      if (!currentIdentity) {
+        return focusField(document.getElementById('identityGroup'), '請先選擇您的「身分別」。');
       }
 
-      const agreed = document.getElementById('agreeCheck').checked;
-      if (!agreed) return alert('請先勾選同意【內部使用與法規聲明】。');
+      const nameEl = document.getElementById('name');
+      const deptEl = document.getElementById('dept');
+      if (currentMode === '記名') {
+        if (!nameEl.value.trim()) {
+          return focusField(nameEl, '選擇「記名」時，請填寫您的「姓名」。');
+        }
+        if (!deptEl.value.trim()) {
+          return focusField(deptEl, '選擇「記名」時，請填寫您的「部門／單位」。');
+        }
+      }
+
+      const siteEl = document.getElementById('site');
+      if (!siteEl.value) {
+        return focusField(siteEl, '請選擇「發生廠區／區域」。');
+      }
+
+      const otherSiteEl = document.getElementById('otherSite');
+      if (siteEl.value === '其他區域' && !otherSiteEl.value.trim()) {
+        return focusField(otherSiteEl, '選擇「其他區域」時，請手動填入明確地點。');
+      }
+
+      const catEl = document.getElementById('category');
+      if (!catEl.value) {
+        return focusField(catEl, '請選擇「議題分類」。');
+      }
+
+      const contentEl = document.getElementById('content');
+      if (!contentEl.value.trim()) {
+        return focusField(contentEl, '請填寫「意見描述與改善建議」。');
+      }
+
+      const qAccEl = document.getElementById('queryAccount');
+      const qPwdEl = document.getElementById('queryPassword');
+      const qAcc = qAccEl.value.trim();
+      const qPwd = qPwdEl.value.trim();
+      if (qAcc || qPwd) {
+        if (qAcc.length < 4) return focusField(qAccEl, '自訂查詢帳號至少需 4 碼。');
+        const pwdErr = validatePasswordFrontend(qAcc, qPwd);
+        if (pwdErr) return focusField(qPwdEl, pwdErr);
+      }
+
+      const agreeEl = document.getElementById('agreeCheck');
+      if (!agreeEl.checked) {
+        return focusField(agreeEl, '請先勾選同意【內部使用與法規聲明】。');
+      }
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
@@ -735,17 +800,17 @@
       const payload = {
         mode: currentMode,
         identity: currentIdentity,
-        name: document.getElementById('name').value,
-        dept: document.getElementById('dept').value,
-        contact: document.getElementById('contact').value,
-        site: document.getElementById('site').value,
-        otherSite: document.getElementById('otherSite').value,
-        category: document.getElementById('category').value,
+        name: nameEl.value.trim(),
+        dept: deptEl.value.trim(),
+        contact: document.getElementById('contact').value.trim(),
+        site: siteEl.value,
+        otherSite: otherSiteEl.value.trim(),
+        category: catEl.value,
         urgency: currentUrgency,
-        content: document.getElementById('content').value,
+        content: contentEl.value.trim(),
         queryAccount: qAcc,
         queryPassword: qPwd,
-        agreed: agreed,
+        agreed: true,
         files: attachedFiles.map(f => ({ name: f.name, mimeType: f.mimeType, base64: f.base64 }))
       };
 
