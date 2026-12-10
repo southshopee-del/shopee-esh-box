@@ -342,7 +342,7 @@
       padding: 24px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
     .photo-modal {
-      background: #FFFFFF; border-radius: 14px; max-width: 680px; width: 100%;
+      background: #FFFFFF; border-radius: 14px; max-width: 700px; width: 100%;
       max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
     }
@@ -351,11 +351,13 @@
       display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px;
     }
     .photo-modal-body {
-      padding: 16px; text-align: center; overflow-y: auto; background: #111827;
-      min-height: 220px; display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto; background: #111827;
+      min-height: 220px; display: flex; flex-direction: column; align-items: center; gap: 16px;
     }
-    .photo-modal-body img {
-      max-width: 100%; max-height: 70vh; border-radius: 8px; object-fit: contain;
+    .gallery-item { width: 100%; text-align: center; }
+    .gallery-caption { color: #D1D5DB; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; }
+    .gallery-item img {
+      max-width: 100%; max-height: 68vh; border-radius: 8px; object-fit: contain; background: #000;
     }
     .case-code-box {
       background: #FFF5F1; border: 1.5px dashed var(--primary); color: var(--primary);
@@ -487,11 +489,14 @@
 
         <!-- 佐證上傳 -->
         <div class="form-group">
-          <label class="form-label">上傳佐證照片或文件（選填，最多 5 個檔案）</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label class="form-label" style="margin:0;">上傳佐證照片或文件（選填，最多 5 個檔案）</label>
+            <span id="fileCountBadge" style="font-size:12px;font-weight:700;color:var(--primary);">0 / 5 個</span>
+          </div>
           <div class="upload-box" onclick="document.getElementById('fileInput').click()">
             <div style="font-size: 26px;">📷 📎</div>
-            <div style="font-weight: 600; color: var(--primary); margin-top: 4px;">點擊拍照、選擇照片或上傳文件</div>
-            <div class="upload-hint">支援 JPG/PNG 照片（自動壓縮）及 PDF/Word/Excel（單檔上限 8MB）</div>
+            <div style="font-weight: 600; color: var(--primary); margin-top: 4px;">點擊拍照、選取多張照片或上傳文件</div>
+            <div class="upload-hint">可一次多選或分次點擊繼續加入（支援照片自動壓縮及 PDF/Word/Excel，單檔上限 8MB）</div>
           </div>
           <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles(this.files)">
           <div id="fileList" class="file-list"></div>
@@ -579,7 +584,7 @@
     </div>
   </div>
 
-  <!-- 改善後佐證照片預覽彈窗 -->
+  <!-- 改善後多張佐證照片預覽彈窗 -->
   <div id="photoModal" class="modal-backdrop" onclick="if(event.target===this) closePhotoModal()">
     <div class="photo-modal">
       <div class="photo-modal-header">
@@ -587,9 +592,9 @@
         <button type="button" onclick="closePhotoModal()" style="background:#F3F4F6;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
       </div>
       <div class="photo-modal-body">
-        <div id="photoLoading" style="color:#FFFFFF;font-size:14px;">⏳ 照片載入中，請稍候...</div>
-        <img id="photoModalImg" src="" alt="改善後佐證照片" class="hidden">
-        <div id="photoError" class="hidden" style="color:#FCA5A5;font-size:14px;padding:12px;"></div>
+        <div id="photoLoading" style="color:#FFFFFF;font-size:14px;margin:auto;">⏳ 照片載入中，請稍候...</div>
+        <div id="photoGallery" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:18px;"></div>
+        <div id="photoError" class="hidden" style="color:#FCA5A5;font-size:14px;padding:12px;margin:auto;"></div>
       </div>
     </div>
   </div>
@@ -763,6 +768,7 @@
     }
 
     function renderFileList() {
+      document.getElementById('fileCountBadge').textContent = `${attachedFiles.length} / ${MAX_FILES} 個`;
       const container = document.getElementById('fileList');
       container.innerHTML = '';
       attachedFiles.forEach((f, idx) => {
@@ -933,12 +939,11 @@
         const s3 = (d.status === '已結案') ? 'done-final' : '';
 
         let photoHtml = '';
-        if (d.afterPhotoUrl) {
-          if (d.afterPhotoUrl.startsWith('PHOTO_ID:')) {
-            photoHtml = `<div style="margin-top:12px;"><button type="button" class="btn-photo-link" onclick="openAfterPhoto('${escapeHtml(d.caseId)}')">🖼️ 查看改善後佐證照片 →</button></div>`;
-          } else {
-            photoHtml = `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`;
-          }
+        if (d.afterPhotoCount > 0 || d.afterPhotoUrl === 'MULTI_PHOTO' || (d.afterPhotoUrl && d.afterPhotoUrl.startsWith('PHOTO_ID:'))) {
+          const cntLabel = d.afterPhotoCount > 0 ? `（共 ${d.afterPhotoCount} 張）` : '';
+          photoHtml = `<div style="margin-top:12px;"><button type="button" class="btn-photo-link" onclick="openAfterPhoto('${escapeHtml(d.caseId)}')">🖼️ 查看改善後佐證照片${cntLabel} →</button></div>`;
+        } else if (d.afterPhotoUrl) {
+          photoHtml = `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`;
         }
 
         return `
@@ -963,26 +968,31 @@
       }).join('');
     }
 
-    // 網頁內彈窗載入改善後照片（免登入 Google 帳號）
+    // 網頁內彈窗載入全部改善後照片（免登入 Google 帳號）
     async function openAfterPhoto(caseId) {
       const modal = document.getElementById('photoModal');
       const loading = document.getElementById('photoLoading');
-      const img = document.getElementById('photoModalImg');
+      const gallery = document.getElementById('photoGallery');
       const errEl = document.getElementById('photoError');
 
       document.getElementById('photoModalTitle').textContent = `🖼️ ${caseId} 改善後佐證照片`;
       loading.classList.remove('hidden');
-      img.classList.add('hidden');
-      img.src = '';
+      gallery.classList.add('hidden');
+      gallery.innerHTML = '';
       errEl.classList.add('hidden');
       modal.classList.add('show');
 
       try {
-        const res = await callGasApi({ action: 'getAfterPhoto', caseId: caseId });
+        const res = await callGasApi({ action: 'getAfterPhotos', caseId: caseId });
         loading.classList.add('hidden');
-        if (res.success && res.dataUrl) {
-          img.src = res.dataUrl;
-          img.classList.remove('hidden');
+        if (res.success && Array.isArray(res.photos) && res.photos.length > 0) {
+          gallery.innerHTML = res.photos.map((p, idx) => `
+            <div class="gallery-item">
+              <div class="gallery-caption">第 ${idx + 1} / ${res.photos.length} 張</div>
+              <img src="${p.dataUrl}" alt="改善後佐證照片 ${idx + 1}">
+            </div>
+          `).join('');
+          gallery.classList.remove('hidden');
         } else if (res.success && res.url) {
           window.open(res.url, '_blank');
           closePhotoModal();
