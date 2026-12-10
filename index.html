@@ -324,16 +324,38 @@
       background: var(--primary-light); border-left: 4px solid var(--primary);
       padding: 12px 14px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; margin-top: 10px;
     }
+    .btn-photo-link {
+      background: none; border: none; padding: 6px 0; color: var(--primary);
+      font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation;
+    }
+    .btn-photo-link:hover { text-decoration: underline; }
 
     /* 彈出視窗 */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
       display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
     }
     .modal-backdrop.show { display: flex; }
     .modal {
       background: #FFFFFF; border-radius: 14px; max-width: 400px; width: 100%;
       padding: 24px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    .photo-modal {
+      background: #FFFFFF; border-radius: 14px; max-width: 680px; width: 100%;
+      max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+    .photo-modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px;
+    }
+    .photo-modal-body {
+      padding: 16px; text-align: center; overflow-y: auto; background: #111827;
+      min-height: 220px; display: flex; align-items: center; justify-content: center;
+    }
+    .photo-modal-body img {
+      max-width: 100%; max-height: 70vh; border-radius: 8px; object-fit: contain;
     }
     .case-code-box {
       background: #FFF5F1; border: 1.5px dashed var(--primary); color: var(--primary);
@@ -557,6 +579,21 @@
     </div>
   </div>
 
+  <!-- 改善後佐證照片預覽彈窗 -->
+  <div id="photoModal" class="modal-backdrop" onclick="if(event.target===this) closePhotoModal()">
+    <div class="photo-modal">
+      <div class="photo-modal-header">
+        <span id="photoModalTitle">🖼️ 改善後佐證照片</span>
+        <button type="button" onclick="closePhotoModal()" style="background:#F3F4F6;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+      </div>
+      <div class="photo-modal-body">
+        <div id="photoLoading" style="color:#FFFFFF;font-size:14px;">⏳ 照片載入中，請稍候...</div>
+        <img id="photoModalImg" src="" alt="改善後佐證照片" class="hidden">
+        <div id="photoError" class="hidden" style="color:#FCA5A5;font-size:14px;padding:12px;"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz8ued1y5n2R8wlOLkYQRjSER7MIZxpT0hUtIkBe7ojqIRCbe0w4_lXccp_HpoSzOtVzQ/exec';
 
@@ -742,7 +779,6 @@
     async function handleSubmit(e) {
       e.preventDefault();
 
-      // 明確逐欄驗證並自動定位，避免 iOS LINE 內建瀏覽器原生驗證靜默無反應
       if (!currentIdentity) {
         return focusField(document.getElementById('identityGroup'), '請先選擇您的「身分別」。');
       }
@@ -895,9 +931,16 @@
         const s1 = 'done';
         const s2 = (d.status === '處理中' || d.status === '已結案') ? 'done' : '';
         const s3 = (d.status === '已結案') ? 'done-final' : '';
-        const photoHtml = d.afterPhotoUrl
-          ? `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`
-          : '';
+
+        let photoHtml = '';
+        if (d.afterPhotoUrl) {
+          if (d.afterPhotoUrl.startsWith('PHOTO_ID:')) {
+            photoHtml = `<div style="margin-top:12px;"><button type="button" class="btn-photo-link" onclick="openAfterPhoto('${escapeHtml(d.caseId)}')">🖼️ 查看改善後佐證照片 →</button></div>`;
+          } else {
+            photoHtml = `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`;
+          }
+        }
+
         return `
           <div class="case-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -918,6 +961,44 @@
           </div>
         `;
       }).join('');
+    }
+
+    // 網頁內彈窗載入改善後照片（免登入 Google 帳號）
+    async function openAfterPhoto(caseId) {
+      const modal = document.getElementById('photoModal');
+      const loading = document.getElementById('photoLoading');
+      const img = document.getElementById('photoModalImg');
+      const errEl = document.getElementById('photoError');
+
+      document.getElementById('photoModalTitle').textContent = `🖼️ ${caseId} 改善後佐證照片`;
+      loading.classList.remove('hidden');
+      img.classList.add('hidden');
+      img.src = '';
+      errEl.classList.add('hidden');
+      modal.classList.add('show');
+
+      try {
+        const res = await callGasApi({ action: 'getAfterPhoto', caseId: caseId });
+        loading.classList.add('hidden');
+        if (res.success && res.dataUrl) {
+          img.src = res.dataUrl;
+          img.classList.remove('hidden');
+        } else if (res.success && res.url) {
+          window.open(res.url, '_blank');
+          closePhotoModal();
+        } else {
+          errEl.textContent = res.message || '無法載入照片，請稍後再試。';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        loading.classList.add('hidden');
+        errEl.textContent = '載入異常：' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.remove('show');
     }
 
     function escapeHtml(str) {
