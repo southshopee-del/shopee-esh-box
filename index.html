@@ -397,7 +397,7 @@
             🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。
           </div>
           <div class="named-badge hidden" id="namedBadge">
-            📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認、改善進度聯繫及優良提案獎勵」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
+            📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認與改善進度聯繫」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
           </div>
         </div>
 
@@ -426,7 +426,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">聯絡方式（手機、分機或 Email）</label>
-            <input type="text" id="contact" class="form-control" placeholder="方便職安人員與您確認細節或發放獎勵">
+            <input type="text" id="contact" class="form-control" placeholder="方便職安人員與您確認細節">
           </div>
         </div>
 
@@ -449,7 +449,6 @@
               <option value="">請選擇分類</option>
               <option value="環境與設備危害">環境與設備危害</option>
               <option value="搬運機具與動線安全">搬運機具與動線安全</option>
-              <option value="作業流程改善">作業流程改善</option>
               <option value="個人防護具建議">個人防護具建議</option>
               <option value="消防與緊急應變">消防與緊急應變</option>
               <option value="優良安全表揚">優良安全表揚</option>
@@ -526,7 +525,7 @@
             <div class="legal-content">
               <ol>
                 <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
-                <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證、改善追蹤及提案獎勵」之特定目的使用，絕不外洩或挪作他用。</li>
+                <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證與改善追蹤」之特定目的使用，絕不外洩或挪作他用。</li>
                 <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
               </ol>
             </div>
@@ -968,7 +967,6 @@
       }).join('');
     }
 
-    // 網頁內彈窗載入全部改善後照片（免登入 Google 帳號）
     async function openAfterPhoto(caseId) {
       const modal = document.getElementById('photoModal');
       const loading = document.getElementById('photoLoading');
