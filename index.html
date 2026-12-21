@@ -97,7 +97,46 @@
 
     .form-group { margin-bottom: 18px; }
     .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .label-row .form-label { margin-bottom: 0; }
     .required { color: var(--primary); margin-left: 3px; }
+    .opt-tag { font-size: 12px; color: var(--text-sub); font-weight: 400; margin-left: 4px; }
+
+    /* 人事時地物專區容器 */
+    .w5-panel {
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px 4px;
+      margin-bottom: 18px;
+    }
+    .w5-header {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .w5-header small { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+    .btn-now {
+      border: 1px solid #FFD2C7;
+      background: #FFF5F1;
+      color: var(--primary-dark);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    .btn-now:active { transform: scale(0.96); }
 
     /* 記名 / 不記名切換鈕 */
     .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -160,7 +199,7 @@
     /* 輸入框與下拉選單 */
     .form-control {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       font-size: 15px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -171,16 +210,16 @@
       font-family: inherit;
     }
     .form-control:focus { border-color: var(--primary); }
-    textarea.form-control { min-height: 135px; resize: vertical; }
+    textarea.form-control { min-height: 120px; resize: vertical; }
 
-    /* 人機料法環引導 */
+    /* 人機料法環複選標籤 */
     .guide-hint { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
-    .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
     .chip-btn {
       font-family: inherit;
-      border: 1px solid #FFD2C7;
-      background: #FFF5F1;
-      color: #D73211;
+      border: 1.5px solid #E5E5E5;
+      background: #FFFFFF;
+      color: var(--text-sub);
       border-radius: 20px;
       padding: 6px 12px;
       font-size: 12.5px;
@@ -189,7 +228,12 @@
       touch-action: manipulation;
       transition: all 0.15s;
     }
-    .chip-btn:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .chip-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 2px 5px rgba(238, 77, 45, 0.25);
+    }
     .chip-btn:active { transform: scale(0.96); }
 
     /* 響應式兩欄 */
@@ -473,18 +517,53 @@
           </div>
         </div>
 
-        <!-- 意見內容 + 人機料法環 -->
-        <div class="form-group">
-          <label class="form-label">意見描述與改善建議<span class="required">*</span></label>
-          <div class="guide-hint">💡 不知道怎麼寫？可點擊下方「人、機、料、法、環」標籤快速帶入引導格式（可複選或自由發揮）：</div>
-          <div class="guide-chips">
-            <button type="button" class="chip-btn" onclick="insertGuide('【人-人員行為／防護具】現場狀況：')">👤 人（人員／防護具）</button>
-            <button type="button" class="chip-btn" onclick="insertGuide('【機-機具設備】設備名稱與異常現象：')">🚜 機（機具／堆高機）</button>
-            <button type="button" class="chip-btn" onclick="insertGuide('【料-貨物堆疊／包材】異常位置與狀況：')">📦 料（貨物／包材）</button>
-            <button type="button" class="chip-btn" onclick="insertGuide('【法-作業流程／SOP】建議調整內容：')">📋 法（流程／SOP）</button>
-            <button type="button" class="chip-btn" onclick="insertGuide('【環-現場環境／動線】確切區域與危害：')">🏢 環（環境／照明動線）</button>
+        <!-- 人事時地物結構化填報專區 -->
+        <div class="w5-panel">
+          <div class="w5-header">
+            <span>📌 狀況描述（請依「人、事、時、地、物」填寫）</span>
+            <small>標示 * 為必填，其餘可視情況填寫</small>
           </div>
-          <textarea id="content" class="form-control" placeholder="請詳述發生地點、狀況描述或您的改善建議..."></textarea>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label class="form-label">👤 人（相關人員／對象）<span class="opt-tag">選填</span></label>
+              <input type="text" id="whoInput" class="form-control" placeholder="例：理貨組同仁、外部司機（無則免填）">
+            </div>
+            <div>
+              <div class="label-row">
+                <label class="form-label">⏰ 時（發生日期／時段）<span class="opt-tag">選填</span></label>
+                <button type="button" class="btn-now" onclick="fillCurrentTime()">⏱️ 帶入現在時間</button>
+              </div>
+              <input type="text" id="whenInput" class="form-control" placeholder="例：12/21 上午 10:30、夜班、日常作業">
+            </div>
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label class="form-label">📍 地（確切位置）<span class="required">*</span></label>
+              <input type="text" id="whereInput" class="form-control" placeholder="例：3 號碼頭、B 區貨架走道、包裝線 2 號桌">
+            </div>
+            <div>
+              <label class="form-label">📦 物（涉及設備／機具／貨物）<span class="opt-tag">選填</span></label>
+              <input type="text" id="whatInput" class="form-control" placeholder="例：5 號電拖、伸縮輸送帶、棧板堆疊">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📝 事（事件經過／危害狀況與改善建議）<span class="required">*</span></label>
+            <textarea id="eventInput" class="form-control" placeholder="請詳述現場看到的異常狀況、潛在風險或您的具體改善建議..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <div class="guide-hint">🏷️ 相關安全面向（選填，可複選點擊，供職安室統計分類）：</div>
+            <div class="guide-chips">
+              <button type="button" class="chip-btn" data-tag="【人-人員行為／防護具】" onclick="toggle5M(this)">👤 人（人員／防護具）</button>
+              <button type="button" class="chip-btn" data-tag="【機-機具設備】" onclick="toggle5M(this)">🚜 機（機具／堆高機）</button>
+              <button type="button" class="chip-btn" data-tag="【料-貨物堆疊／包材】" onclick="toggle5M(this)">📦 料（貨物／包材）</button>
+              <button type="button" class="chip-btn" data-tag="【法-作業流程／SOP】" onclick="toggle5M(this)">📋 法（流程／SOP）</button>
+              <button type="button" class="chip-btn" data-tag="【環-現場環境／動線】" onclick="toggle5M(this)">🏢 環（環境／照明動線）</button>
+            </div>
+          </div>
         </div>
 
         <!-- 佐證上傳 -->
@@ -719,13 +798,25 @@
       document.getElementById('urgHigh').className = 'urgency-card' + (level === '高風險立即危害' ? ' active-high' : '');
     }
 
-    function insertGuide(prefix) {
-      const ta = document.getElementById('content');
-      const val = ta.value;
-      const sep = val && !val.endsWith('\n') ? '\n' : '';
-      ta.value = val + sep + prefix;
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
+    function fillCurrentTime() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const formatted = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById('whenInput').value = formatted;
+    }
+
+    function toggle5M(btn) {
+      btn.classList.toggle('active');
+    }
+
+    function getSelected5MTags() {
+      return Array.from(document.querySelectorAll('.chip-btn.active'))
+        .map(el => el.dataset.tag)
+        .filter(Boolean);
+    }
+
+    function clear5MTags() {
+      document.querySelectorAll('.chip-btn.active').forEach(el => el.classList.remove('active'));
     }
 
     function validatePasswordFrontend(acc, pwd) {
@@ -856,10 +947,34 @@
         return focusField(catEl, '請選擇「議題分類」。');
       }
 
-      const contentEl = document.getElementById('content');
-      if (!contentEl.value.trim()) {
-        return focusField(contentEl, '請填寫「意見描述與改善建議」。');
+      // 人事時地物欄位驗證與組裝
+      const whoVal = document.getElementById('whoInput').value.trim();
+      const whenVal = document.getElementById('whenInput').value.trim();
+      const whereEl = document.getElementById('whereInput');
+      const whereVal = whereEl.value.trim();
+      const whatVal = document.getElementById('whatInput').value.trim();
+      const eventEl = document.getElementById('eventInput');
+      const eventVal = eventEl.value.trim();
+
+      if (!whereVal) {
+        return focusField(whereEl, '請填寫「地（確切位置）」。');
       }
+      if (!eventVal) {
+        return focusField(eventEl, '請填寫「事（事件經過／危害狀況與改善建議）」。');
+      }
+
+      const contentLines = [];
+      if (whoVal) contentLines.push(`【人】${whoVal}`);
+      if (whenVal) contentLines.push(`【時】${whenVal}`);
+      contentLines.push(`【地】${whereVal}`);
+      if (whatVal) contentLines.push(`【物】${whatVal}`);
+      contentLines.push(`【事】${eventVal}`);
+
+      const selected5M = getSelected5MTags();
+      if (selected5M.length > 0) {
+        contentLines.push(`【5M面向】${selected5M.join(' ')}`);
+      }
+      const combinedContent = contentLines.join('\n');
 
       let qAcc = '';
       let qPwd = '';
@@ -894,7 +1009,7 @@
         otherSite: otherSiteEl.value.trim(),
         category: catEl.value,
         urgency: currentUrgency,
-        content: contentEl.value.trim(),
+        content: combinedContent,
         queryAccount: qAcc,
         queryPassword: qPwd,
         agreed: true,
@@ -914,6 +1029,7 @@
           document.getElementById('feedbackForm').reset();
           attachedFiles = [];
           renderFileList();
+          clear5MTags();
           setMode('不記名');
           setIdentity('');
           setUrgency('一般建議');
