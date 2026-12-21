@@ -370,7 +370,7 @@
 
   <div class="header">
     <h1>🛡️ 蝦皮南倉職安意見箱</h1>
-    <p>安全由你我守護・支援匿名填報與即時進度追蹤</p>
+    <p id="headerSub">安全由你我守護・支援匿名填報</p>
   </div>
 
   <div class="container">
@@ -378,7 +378,8 @@
       ⚠️ 內部專用：本意見箱僅供於蝦皮作業現場之同仁填報使用，請勿將本連結轉傳或外流至外部人員。
     </div>
 
-    <div class="tabs">
+    <!-- 分頁切換列（關閉查詢時自動隱藏） -->
+    <div class="tabs hidden" id="tabsBar">
       <button type="button" class="tab-btn active" id="tabSubmit" onclick="switchTab('submit')">📝 意見填報</button>
       <button type="button" class="tab-btn" id="tabQuery" onclick="switchTab('query')">🔍 進度查詢</button>
     </div>
@@ -394,7 +395,7 @@
             <button type="button" class="mode-option" id="modeNamed" onclick="setMode('記名')">👤 記名</button>
           </div>
           <div class="privacy-badge" id="privacyBadge">
-            🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。
+            🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號或任何個人識別資訊，請安心反映現場安全議題。
           </div>
           <div class="named-badge hidden" id="namedBadge">
             📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認與改善進度聯繫」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
@@ -501,8 +502,8 @@
           <div id="fileList" class="file-list"></div>
         </div>
 
-        <!-- 自訂查詢帳密 -->
-        <div class="auth-box">
+        <!-- 自訂查詢帳密（關閉查詢時自動隱藏） -->
+        <div class="auth-box hidden" id="authBox">
           <label class="form-label" style="margin-bottom: 4px;">🔑 設定自訂查詢帳密（選填，防忘記案件查詢碼）</label>
           <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px;">
             若擔心遺失查詢碼，可自訂一組帳號密碼（密碼將加密儲存），未來可用此帳密一次查詢名下所有案件進度。
@@ -540,14 +541,13 @@
       </form>
     </div>
 
-    <!-- ================= 分頁 2：進度查詢 ================= -->
+    <!-- ================= 分頁 2：進度查詢（關閉查詢時自動隱藏） ================= -->
     <div id="viewQuery" class="card hidden">
       <div class="sub-tabs">
         <button type="button" class="sub-tab-btn active" id="qModeCode" onclick="switchQueryMode('code')">🔍 依案件查詢碼</button>
         <button type="button" class="sub-tab-btn" id="qModeAuth" onclick="switchQueryMode('auth')">🔑 依自訂帳密</button>
       </div>
 
-      <!-- 查詢方式 A：查詢碼 -->
       <div id="qPanelCode" class="form-group">
         <label class="form-label">請輸入您的案件查詢碼</label>
         <div class="search-bar">
@@ -556,7 +556,6 @@
         </div>
       </div>
 
-      <!-- 查詢方式 B：自訂帳密 -->
       <div id="qPanelAuth" class="form-group hidden">
         <label class="form-label">請輸入您填報時設定的查詢帳密</label>
         <div class="grid-2" style="margin-bottom: 10px;">
@@ -575,11 +574,23 @@
   <div id="successModal" class="modal-backdrop">
     <div class="modal">
       <div style="font-size: 42px;">✅</div>
-      <h3 style="margin: 8px 0 4px;">意見已成功送出！</h3>
-      <p style="font-size: 13.5px; color: var(--text-sub); margin: 0;">請截圖或複製下方查詢碼，以便隨時追蹤處理進度：</p>
-      <div class="case-code-box" id="modalCaseId"></div>
-      <button type="button" class="btn-primary" onclick="copyCaseId()" style="margin-bottom: 10px;">📋 一鍵複製查詢碼</button>
-      <button type="button" onclick="closeModal()" style="width: 100%; background: #EEEEEE; color: #333; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer;">關閉並返回</button>
+      <h3 style="margin: 8px 0 8px;">意見已成功送出！</h3>
+
+      <!-- 模式 A：關閉查詢時（純收件確認） -->
+      <div id="modalSimpleWrap">
+        <p style="font-size: 14px; color: var(--text-sub); margin: 0 0 18px; line-height: 1.6;">
+          感謝您的寶貴回饋！職安單位已收到您提交的意見，將儘速進行現場檢視與評估處理。
+        </p>
+        <button type="button" class="btn-primary" onclick="closeModal()">確定並返回</button>
+      </div>
+
+      <!-- 模式 B：開放查詢時（顯示查詢碼與複製按鈕） -->
+      <div id="modalTrackingWrap" class="hidden">
+        <p style="font-size: 13.5px; color: var(--text-sub); margin: 0;">請截圖或複製下方查詢碼，以便隨時追蹤處理進度：</p>
+        <div class="case-code-box" id="modalCaseId"></div>
+        <button type="button" class="btn-primary" onclick="copyCaseId()" style="margin-bottom: 10px;">📋 一鍵複製查詢碼</button>
+        <button type="button" onclick="closeModal()" style="width: 100%; background: #EEEEEE; color: #333; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer;">關閉並返回</button>
+      </div>
     </div>
   </div>
 
@@ -601,6 +612,7 @@
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz8ued1y5n2R8wlOLkYQRjSER7MIZxpT0hUtIkBe7ojqIRCbe0w4_lXccp_HpoSzOtVzQ/exec';
 
+    let replyFeatureEnabled = false;
     let currentMode = '不記名';
     let currentIdentity = '';
     let currentUrgency = '一般建議';
@@ -623,6 +635,35 @@
       return await res.json();
     }
 
+    // 載入時向後端讀取「進度查詢與回覆」開關狀態
+    async function initPublicConfig() {
+      try {
+        const res = await callGasApi({ action: 'getConfig' });
+        if (res && res.success) {
+          applyReplyMode(Boolean(res.replyEnabled));
+        }
+      } catch (e) {
+        applyReplyMode(false);
+      }
+    }
+
+    function applyReplyMode(enabled) {
+      replyFeatureEnabled = Boolean(enabled);
+      document.getElementById('tabsBar').classList.toggle('hidden', !replyFeatureEnabled);
+      document.getElementById('authBox').classList.toggle('hidden', !replyFeatureEnabled);
+      document.getElementById('headerSub').textContent = replyFeatureEnabled
+        ? '安全由你我守護・支援匿名填報與即時進度追蹤'
+        : '安全由你我守護・支援匿名填報';
+      document.getElementById('privacyBadge').innerHTML = replyFeatureEnabled
+        ? '🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。'
+        : '🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號或任何個人識別資訊，請安心反映現場安全議題。';
+      if (!replyFeatureEnabled) {
+        switchTab('submit');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initPublicConfig);
+
     function focusField(el, msg) {
       alert(msg);
       if (el) {
@@ -634,6 +675,7 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'query' && !replyFeatureEnabled) return;
       document.getElementById('tabSubmit').classList.toggle('active', tab === 'submit');
       document.getElementById('tabQuery').classList.toggle('active', tab === 'query');
       document.getElementById('viewSubmit').classList.toggle('hidden', tab !== 'submit');
@@ -819,14 +861,18 @@
         return focusField(contentEl, '請填寫「意見描述與改善建議」。');
       }
 
-      const qAccEl = document.getElementById('queryAccount');
-      const qPwdEl = document.getElementById('queryPassword');
-      const qAcc = qAccEl.value.trim();
-      const qPwd = qPwdEl.value.trim();
-      if (qAcc || qPwd) {
-        if (qAcc.length < 4) return focusField(qAccEl, '自訂查詢帳號至少需 4 碼。');
-        const pwdErr = validatePasswordFrontend(qAcc, qPwd);
-        if (pwdErr) return focusField(qPwdEl, pwdErr);
+      let qAcc = '';
+      let qPwd = '';
+      if (replyFeatureEnabled) {
+        const qAccEl = document.getElementById('queryAccount');
+        const qPwdEl = document.getElementById('queryPassword');
+        qAcc = qAccEl.value.trim();
+        qPwd = qPwdEl.value.trim();
+        if (qAcc || qPwd) {
+          if (qAcc.length < 4) return focusField(qAccEl, '自訂查詢帳號至少需 4 碼。');
+          const pwdErr = validatePasswordFrontend(qAcc, qPwd);
+          if (pwdErr) return focusField(qPwdEl, pwdErr);
+        }
       }
 
       const agreeEl = document.getElementById('agreeCheck');
@@ -858,7 +904,12 @@
       try {
         const res = await callGasApi({ action: 'submit', payload: payload });
         if (res.success) {
-          document.getElementById('modalCaseId').textContent = res.caseId;
+          const showTracking = Boolean(res.replyEnabled && res.caseId);
+          document.getElementById('modalSimpleWrap').classList.toggle('hidden', showTracking);
+          document.getElementById('modalTrackingWrap').classList.toggle('hidden', !showTracking);
+          if (showTracking) {
+            document.getElementById('modalCaseId').textContent = res.caseId;
+          }
           document.getElementById('successModal').classList.add('show');
           document.getElementById('feedbackForm').reset();
           attachedFiles = [];
