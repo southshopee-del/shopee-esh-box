@@ -7,16 +7,28 @@
   <style>
     :root {
       --primary: #EE4D2D;
-      --primary-dark: #D73211;
-      --primary-light: #FFF5F1;
-      --bg: #F5F5F5;
+      --primary-hover: #D73211;
+      --primary-soft: #FFF5F2;
+      --primary-border: #FFD4C9;
+      --bg: #F3F5F8;
       --card: #FFFFFF;
-      --text: #222222;
-      --text-sub: #666666;
-      --border: #E5E5E5;
-      --success: #00BFA5;
-      --danger: #D93025;
-      --radius: 12px;
+      --text: #1E293B;
+      --text-sub: #64748B;
+      --text-muted: #94A3B8;
+      --border: #E2E8F0;
+      --input-bg: #F8FAFC;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
+      --shadow-btn: 0 6px 16px rgba(238, 77, 45, 0.28);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,200 +39,421 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* 頂部蝦皮風格橫幅 */
-    .header {
-      background: linear-gradient(135deg, #F53D2D 0%, #FF6633 100%);
+    /* ================= 頂部視覺橫幅 ================= */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #E53924 0%, #EE4D2D 52%, #FF7043 100%);
       color: #FFFFFF;
-      padding: 20px 16px 28px;
+      padding: 28px 18px 46px;
       text-align: center;
-      box-shadow: 0 2px 8px rgba(238, 77, 45, 0.25);
+      overflow: hidden;
     }
-    .header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
-    .header p { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: -50px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      opacity: 0.92;
+    }
 
-    /* 主容器 */
-    .container { max-width: 720px; margin: -18px auto 32px; padding: 0 12px; }
+    /* ================= 主容器 ================= */
+    .container {
+      max-width: 720px;
+      margin: -28px auto 44px;
+      padding: 0 14px;
+      position: relative;
+      z-index: 2;
+    }
 
-    /* 內部專用警語條 */
-    .internal-banner {
-      background: #FFF8E1;
-      border: 1px solid #FFE082;
-      color: #8D6E00;
+    /* 內部警語條 */
+    .notice-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
       font-size: 12.5px;
       font-weight: 600;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      line-height: 1.45;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-
-    /* 分頁切換列 */
-    .tabs {
-      display: flex;
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 4px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      line-height: 1.5;
       margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(146, 64, 14, 0.06);
+    }
+    .notice-pill svg { flex-shrink: 0; margin-top: 2px; }
+
+    /* 分頁切換列（Segmented Control） */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
     }
     .tab-btn {
-      flex: 1;
       border: none;
       background: transparent;
-      padding: 12px 8px;
+      padding: 11px 8px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-sub);
-      border-radius: 9px;
+      border-radius: 10px;
       cursor: pointer;
       touch-action: manipulation;
       transition: all 0.2s ease;
+      font-family: inherit;
     }
     .tab-btn.active {
       background: var(--primary);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.3);
+      box-shadow: 0 3px 10px rgba(238, 77, 45, 0.28);
     }
 
-    /* 卡片區塊 */
-    .card {
+    /* ================= 分段卡片 ================= */
+    .section-card {
       background: var(--card);
-      border-radius: var(--radius);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: var(--radius-lg);
       padding: 20px 18px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
     }
-
-    .form-group { margin-bottom: 18px; }
-    .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
-    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .label-row .form-label { margin-bottom: 0; }
-    .required { color: var(--primary); margin-left: 3px; }
-    .opt-tag { font-size: 12px; color: var(--text-sub); font-weight: 400; margin-left: 4px; }
-
-    /* 人事時地物專區容器 */
-    .w5-panel {
-      background: #FAFAFA;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 14px 4px;
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #F1F5F9;
     }
-    .w5-header {
-      font-size: 14.5px;
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title-wrap h2 {
+      margin: 0;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed var(--border);
+      line-height: 1.3;
+    }
+    .section-title-wrap small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* 表單群組與標籤 */
+    .form-group { margin-bottom: 18px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .label-between {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
-    .w5-header small { font-size: 12px; color: var(--text-sub); font-weight: 500; }
-    .btn-now {
-      border: 1px solid #FFD2C7;
-      background: #FFF5F1;
-      color: var(--primary-dark);
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-    .btn-now:active { transform: scale(0.96); }
-
-    /* 記名 / 不記名切換鈕 */
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mode-option {
-      width: 100%;
-      font-family: inherit;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 10px;
-      text-align: center;
-      cursor: pointer;
-      touch-action: manipulation;
-      font-size: 14px;
+    .label-between .form-label { margin-bottom: 0; }
+    .req { color: var(--primary); font-weight: 800; }
+    .opt-pill {
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-sub);
-      background: #FAFAFA;
-      transition: all 0.2s;
+      background: #F1F5F9;
+      padding: 1px 7px;
+      border-radius: 99px;
     }
-    .mode-option.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
 
-    .privacy-badge {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #F0FDF4;
-      border: 1px solid #BBF7D0;
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: #166534;
+    /* 分段切換鈕（不記名 / 記名） */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 12px;
     }
-    .named-badge {
+    .seg-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 11px 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .info-callout {
       margin-top: 10px;
       padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .callout-green {
+      background: var(--success-soft);
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+    }
+    .callout-blue {
       background: #EFF6FF;
       border: 1px solid #BFDBFE;
-      border-radius: 8px;
-      font-size: 12.5px;
       color: #1E40AF;
     }
 
-    /* 身分別四選一 */
-    .identity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 600px) { .identity-grid { grid-template-columns: repeat(4, 1fr); } }
-    .identity-opt {
+    /* 選擇按鈕網格（身分別 / 廠區 / 分類） */
+    .choice-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .choice-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .choice-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .choice-btn {
       width: 100%;
+      min-height: 44px;
       font-family: inherit;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 8px;
+      border-radius: 10px;
+      padding: 10px 10px;
       text-align: center;
       cursor: pointer;
       touch-action: manipulation;
       font-size: 14px;
       font-weight: 600;
-      color: var(--text-sub);
-      background: #FAFAFA;
-      transition: all 0.2s;
+      color: var(--text);
+      background: #FFFFFF;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .identity-opt.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .choice-btn:hover { border-color: #CBD5E1; background: #F8FAFC; }
+    .choice-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
 
-    /* 輸入框與下拉選單 */
+    /* 急迫性卡片 */
+    .urg-btn {
+      width: 100%;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: #FFFFFF;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .urg-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      background: #F1F5F9;
+      flex-shrink: 0;
+    }
+    .urg-title { font-size: 14px; font-weight: 700; color: var(--text); display: block; line-height: 1.3; }
+    .urg-desc { font-size: 11.5px; color: var(--text-sub); display: block; margin-top: 2px; }
+    .urg-btn.active-normal {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .urg-btn.active-normal .urg-icon { background: #FFE4DC; }
+    .urg-btn.active-normal .urg-title { color: var(--primary); }
+
+    .urg-btn.active-high {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: 0 0 0 1px var(--danger);
+    }
+    .urg-btn.active-high .urg-icon { background: #FEE2E2; }
+    .urg-btn.active-high .urg-title { color: var(--danger); }
+
+    /* 輸入框（16px 防止 iOS 自動縮放） */
     .form-control {
       width: 100%;
-      padding: 11px 13px;
-      font-size: 15px;
+      padding: 12px 14px;
+      font-size: 16px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
-      background: #FFFFFF;
+      border-radius: 10px;
+      background: var(--input-bg);
       color: var(--text);
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
       font-family: inherit;
     }
-    .form-control:focus { border-color: var(--primary); }
-    textarea.form-control { min-height: 120px; resize: vertical; }
+    .form-control::placeholder { color: var(--text-muted); font-size: 14.5px; }
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.12);
+    }
+    textarea.form-control { min-height: 128px; resize: vertical; line-height: 1.6; }
 
-    /* 人機料法環複選標籤 */
-    .guide-hint { font-size: 12.5px; color: var(--text-sub); margin-bottom: 8px; }
-    .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
-    .chip-btn {
+    /* 漏填紅框提醒動畫 */
+    .field-error {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* 響應式兩欄 */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    /* 人事時地物微標籤 */
+    .w5-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--primary);
+    }
+    .w5-tag.opt { background: #64748B; }
+
+    /* 快速時間膠囊 */
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .mini-pill {
       font-family: inherit;
-      border: 1.5px solid #E5E5E5;
+      border: 1px solid var(--border);
       background: #FFFFFF;
       color: var(--text-sub);
-      border-radius: 20px;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.15s;
+    }
+    .mini-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .mini-pill.primary-pill {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+
+    /* 5M 複選標籤 */
+    .m5-wrap {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .guide-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip-btn {
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-sub);
+      border-radius: 99px;
       padding: 6px 12px;
       font-size: 12.5px;
       font-weight: 600;
@@ -232,141 +465,184 @@
       background: var(--primary);
       color: #FFFFFF;
       border-color: var(--primary);
-      box-shadow: 0 2px 5px rgba(238, 77, 45, 0.25);
-    }
-    .chip-btn:active { transform: scale(0.96); }
-
-    /* 響應式兩欄 */
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-      .card { padding: 26px 28px; }
-      .header h1 { font-size: 26px; }
+      box-shadow: 0 2px 6px rgba(238, 77, 45, 0.25);
     }
 
-    /* 急迫性卡片 */
-    .urgency-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .urgency-card {
-      width: 100%;
-      font-family: inherit;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    /* 檔案上傳區與縮圖列表 */
+    .upload-zone {
+      border: 2px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 22px 16px;
       text-align: center;
+      background: #F8FAFC;
       cursor: pointer;
       touch-action: manipulation;
-      font-size: 14px;
-      font-weight: 600;
-      background: #FAFAFA;
-      color: var(--text-sub);
       transition: all 0.2s;
     }
-    .urgency-card.active-normal { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-    .urgency-card.active-high { border-color: var(--danger); background: #FEF2F2; color: var(--danger); }
-
-    /* 自訂查詢帳密區塊 */
-    .auth-box {
-      background: #F9FAFB;
+    .upload-zone:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .upload-icon-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
-    .pwd-status { font-size: 12px; margin-top: 6px; font-weight: 600; }
-    .pwd-ok { color: #166534; }
-    .pwd-err { color: var(--danger); }
+    .upload-title { font-weight: 700; font-size: 14.5px; color: var(--primary); }
+    .upload-hint { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
 
-    /* 檔案上傳區 */
-    .upload-box {
-      border: 2px dashed #CCCCCC;
-      border-radius: 10px;
-      padding: 20px 14px;
-      text-align: center;
-      background: #FAFAFA;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: border-color 0.2s;
+    .file-list {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
-    .upload-box:hover { border-color: var(--primary); }
-    .upload-hint { font-size: 12.5px; color: var(--text-sub); margin-top: 6px; }
-    .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .file-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #F9F9F9;
+      background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
       font-size: 13px;
     }
     .file-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .file-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; background: #EEE; flex-shrink: 0; }
-    .file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
-    .btn-del { background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer; padding: 4px 8px; font-size: 14px; }
+    .file-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; background: #F1F5F9; flex-shrink: 0; }
+    .file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; font-weight: 600; color: var(--text); }
+    .btn-del {
+      background: var(--danger-soft);
+      border: none;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* 自訂查詢帳密區 */
+    .auth-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .pwd-status { font-size: 12px; margin-top: 8px; font-weight: 600; }
+    .pwd-ok { color: var(--success); }
+    .pwd-err { color: var(--danger); }
 
     /* 法規聲明 */
-    .legal-box { background: #FAFAFA; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
+    .legal-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+    }
     .legal-box details summary {
-      font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer;
-      list-style: none; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .legal-box details summary::-webkit-details-marker { display: none; }
-    .legal-box details summary::after { content: '展開全文 ▾'; font-size: 12px; color: var(--primary); font-weight: 600; }
+    .legal-box details summary::after { content: '展開全文 ▾'; font-size: 12px; color: var(--primary); font-weight: 700; }
     .legal-box details[open] summary::after { content: '收合 ▴'; }
-    .legal-content { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text-sub); line-height: 1.65; }
+    .legal-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.68;
+    }
     .legal-content ol { margin: 0; padding-left: 18px; }
     .legal-content li { margin-bottom: 6px; }
     .agree-label {
-      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
-      padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
     }
-    .agree-label input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+    .agree-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
 
-    /* 主按鈕 */
+    /* 送出主按鈕 */
     .btn-primary {
-      width: 100%; background: var(--primary); color: #FFFFFF; border: none; border-radius: 10px;
-      padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation;
-      box-shadow: 0 4px 10px rgba(238, 77, 45, 0.28); transition: background 0.2s, transform 0.1s;
-    }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-primary:active { transform: scale(0.99); }
-    .btn-primary:disabled { background: #CCCCCC; box-shadow: none; cursor: not-allowed; }
-
-    /* 查詢區塊 */
-    .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .sub-tab-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #F53D2D 0%, #EE4D2D 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.12s, filter 0.18s;
       font-family: inherit;
-      border: 1.5px solid var(--border); background: #FAFAFA; color: var(--text-sub);
-      padding: 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; touch-action: manipulation;
     }
-    .sub-tab-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .btn-primary:hover { filter: brightness(0.96); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { background: #CBD5E1; box-shadow: none; cursor: not-allowed; }
 
+    /* 查詢分頁 */
     .search-bar { display: flex; gap: 8px; }
     .search-bar .form-control { flex: 1; text-transform: uppercase; }
-    .search-bar .btn-primary { width: auto; padding: 0 22px; white-space: nowrap; }
+    .search-bar .btn-primary { width: auto; padding: 0 22px; white-space: nowrap; font-size: 15px; }
 
     .case-card {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
       margin-top: 14px;
       background: #FFFFFF;
     }
     .stepper { display: flex; justify-content: space-between; position: relative; margin: 18px 0 20px; }
-    .stepper::before { content: ''; position: absolute; top: 14px; left: 15%; right: 15%; height: 3px; background: #E5E5E5; z-index: 1; }
+    .stepper::before { content: ''; position: absolute; top: 14px; left: 15%; right: 15%; height: 3px; background: #E2E8F0; z-index: 1; }
     .step { position: relative; z-index: 2; text-align: center; flex: 1; }
     .step-dot {
       width: 30px; height: 30px; line-height: 30px; border-radius: 50%;
-      background: #E5E5E5; color: #888888; font-weight: 700; font-size: 13px; margin: 0 auto 6px;
+      background: #E2E8F0; color: #64748B; font-weight: 700; font-size: 13px; margin: 0 auto 6px;
     }
     .step.done .step-dot { background: var(--primary); color: #FFFFFF; }
     .step.done-final .step-dot { background: var(--success); color: #FFFFFF; }
     .step-label { font-size: 12.5px; color: var(--text-sub); font-weight: 600; }
 
     .reply-box {
-      background: var(--primary-light); border-left: 4px solid var(--primary);
-      padding: 12px 14px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; margin-top: 10px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      margin-top: 10px;
     }
     .btn-photo-link {
       background: none; border: none; padding: 6px 0; color: var(--primary);
@@ -377,49 +653,70 @@
 
     /* 彈出視窗 */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(3px);
       display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
     }
     .modal-backdrop.show { display: flex; }
     .modal {
-      background: #FFFFFF; border-radius: 14px; max-width: 400px; width: 100%;
-      padding: 24px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      background: #FFFFFF; border-radius: 18px; max-width: 400px; width: 100%;
+      padding: 26px 22px; text-align: center; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
     .photo-modal {
-      background: #FFFFFF; border-radius: 14px; max-width: 700px; width: 100%;
+      background: #FFFFFF; border-radius: 16px; max-width: 700px; width: 100%;
       max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
     }
     .photo-modal-header {
       padding: 14px 18px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px;
     }
     .photo-modal-body {
-      padding: 16px; overflow-y: auto; background: #111827;
+      padding: 16px; overflow-y: auto; background: #0F172A;
       min-height: 220px; display: flex; flex-direction: column; align-items: center; gap: 16px;
     }
     .gallery-item { width: 100%; text-align: center; }
-    .gallery-caption { color: #D1D5DB; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; }
+    .gallery-caption { color: #CBD5E1; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; }
     .gallery-item img {
-      max-width: 100%; max-height: 68vh; border-radius: 8px; object-fit: contain; background: #000;
+      max-width: 100%; max-height: 68vh; border-radius: 10px; object-fit: contain; background: #000;
     }
     .case-code-box {
-      background: #FFF5F1; border: 1.5px dashed var(--primary); color: var(--primary);
-      font-size: 22px; font-weight: 800; padding: 14px; border-radius: 10px; margin: 14px 0; letter-spacing: 1px;
+      background: var(--primary-soft); border: 1.5px dashed var(--primary); color: var(--primary);
+      font-size: 22px; font-weight: 800; padding: 14px; border-radius: 12px; margin: 14px 0; letter-spacing: 1px;
     }
     .hidden { display: none !important; }
+
+    /* 桌機與平板寬版優化 */
+    @media (min-width: 600px) {
+      .hero { padding: 34px 20px 54px; }
+      .hero h1 { font-size: 28px; }
+      .section-card { padding: 24px 26px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .choice-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .choice-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .file-list { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>🛡️ 蝦皮南倉職安意見箱</h1>
-    <p id="headerSub">安全由你我守護・支援匿名填報</p>
-  </div>
+  <!-- 頂部漸層橫幅 -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        南區倉儲職業安全衛生
+      </div>
+      <h1>蝦皮南倉職安意見箱</h1>
+      <p id="headerSub">安全由你我守護・支援匿名安心反映</p>
+    </div>
+  </header>
 
-  <div class="container">
-    <div class="internal-banner">
-      ⚠️ 內部專用：本意見箱僅供於蝦皮作業現場之同仁填報使用，請勿將本連結轉傳或外流至外部人員。
+  <main class="container">
+    <!-- 內部專用警語條 -->
+    <div class="notice-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>內部專用：本意見箱僅供於蝦皮作業現場之同仁填報使用，請勿將本連結轉傳或外流至外部人員。</span>
     </div>
 
     <!-- 分頁切換列（關閉查詢時自動隱藏） -->
@@ -429,215 +726,277 @@
     </div>
 
     <!-- ================= 分頁 1：意見填報 ================= -->
-    <div id="viewSubmit" class="card">
+    <div id="viewSubmit">
       <form id="feedbackForm" novalidate onsubmit="handleSubmit(event)">
-        <!-- 記名 / 不記名 -->
-        <div class="form-group">
-          <label class="form-label">提報方式</label>
-          <div class="mode-switch">
-            <button type="button" class="mode-option active" id="modeAnon" onclick="setMode('不記名')">🕵️ 不記名</button>
-            <button type="button" class="mode-option" id="modeNamed" onclick="setMode('記名')">👤 記名</button>
-          </div>
-          <div class="privacy-badge" id="privacyBadge">
-            🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號或任何個人識別資訊，請安心反映現場安全議題。
-          </div>
-          <div class="named-badge hidden" id="namedBadge">
-            📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認與改善進度聯繫」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
-          </div>
-        </div>
 
-        <!-- 身分別 -->
-        <div class="form-group" id="identityGroup">
-          <label class="form-label">身分別<span class="required">*</span></label>
-          <div class="identity-grid">
-            <button type="button" class="identity-opt" data-val="正職" onclick="setIdentity('正職')">正職</button>
-            <button type="button" class="identity-opt" data-val="長派" onclick="setIdentity('長派')">長派</button>
-            <button type="button" class="identity-opt" data-val="臨派" onclick="setIdentity('臨派')">臨派</button>
-            <button type="button" class="identity-opt" data-val="不便透漏" onclick="setIdentity('不便透漏')">不便透漏</button>
-          </div>
-        </div>
-
-        <!-- 記名欄位 -->
-        <div id="namedFields" class="hidden">
-          <div class="grid-2 form-group">
-            <div>
-              <label class="form-label">姓名<span class="required">*</span></label>
-              <input type="text" id="name" class="form-control" placeholder="請輸入您的姓名">
-            </div>
-            <div>
-              <label class="form-label">部門／單位<span class="required">*</span></label>
-              <input type="text" id="dept" class="form-control" placeholder="例：理貨部 / 進貨組">
+        <!-- 卡片 1：提報身分 -->
+        <section class="section-card">
+          <div class="section-head">
+            <span class="step-num">01</span>
+            <div class="section-title-wrap">
+              <h2>提報身分</h2>
+              <small>可完全匿名提交，系統不會記錄任何帳號資訊</small>
             </div>
           </div>
+
           <div class="form-group">
-            <label class="form-label">聯絡方式（手機、分機或 Email）</label>
-            <input type="text" id="contact" class="form-control" placeholder="方便職安人員與您確認細節">
+            <label class="form-label">提報方式</label>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="modeAnon" onclick="setMode('不記名')">🕵️ 不記名</button>
+              <button type="button" class="seg-btn" id="modeNamed" onclick="setMode('記名')">👤 記名</button>
+            </div>
+            <div class="info-callout callout-green" id="privacyBadge">
+              🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號或任何個人識別資訊，請安心反映現場安全議題。
+            </div>
+            <div class="info-callout callout-blue hidden" id="namedBadge">
+              📋 <strong>記名資料使用說明</strong>：您填寫的姓名、單位與聯絡方式，僅供職安單位作為「案件細節確認與改善進度聯繫」之用；所有資料均受個資法保護並嚴格保密，絕不外洩或挪作他用。
+            </div>
           </div>
-        </div>
 
-        <!-- 廠區與分類 -->
-        <div class="grid-2 form-group">
-          <div>
-            <label class="form-label">發生廠區／區域<span class="required">*</span></label>
-            <select id="site" class="form-control" onchange="toggleOtherSite()">
-              <option value="">請選擇廠區</option>
-              <option value="安南一倉">安南一倉</option>
-              <option value="安南二倉">安南二倉</option>
-              <option value="安南三倉">安南三倉</option>
-              <option value="永康倉">永康倉</option>
-              <option value="其他區域">其他區域</option>
-            </select>
+          <div class="form-group" id="identityGroup">
+            <label class="form-label">身分別 <span class="req">*</span></label>
+            <div class="choice-grid-4">
+              <button type="button" class="choice-btn identity-opt" data-val="正職" onclick="setIdentity('正職')">正職</button>
+              <button type="button" class="choice-btn identity-opt" data-val="長派" onclick="setIdentity('長派')">長派</button>
+              <button type="button" class="choice-btn identity-opt" data-val="臨派" onclick="setIdentity('臨派')">臨派</button>
+              <button type="button" class="choice-btn identity-opt" data-val="不便透漏" onclick="setIdentity('不便透漏')">不便透漏</button>
+            </div>
           </div>
-          <div>
-            <label class="form-label">議題分類<span class="required">*</span></label>
-            <select id="category" class="form-control">
-              <option value="">請選擇分類</option>
-              <option value="環境與設備危害">環境與設備危害</option>
-              <option value="搬運機具與動線安全">搬運機具與動線安全</option>
-              <option value="個人防護具建議">個人防護具建議</option>
-              <option value="消防與緊急應變">消防與緊急應變</option>
-              <option value="優良安全表揚">優良安全表揚</option>
-              <option value="其他建議">其他建議</option>
-            </select>
+
+          <!-- 記名展開區 -->
+          <div id="namedFields" class="hidden" style="padding-top: 6px; border-top: 1px dashed var(--border);">
+            <div class="grid-2 form-group" style="margin-top: 14px;">
+              <div>
+                <label class="form-label" for="name">姓名 <span class="req">*</span></label>
+                <input type="text" id="name" class="form-control" placeholder="請輸入您的姓名" oninput="clearErr(this)">
+              </div>
+              <div>
+                <label class="form-label" for="dept">部門／單位 <span class="req">*</span></label>
+                <input type="text" id="dept" class="form-control" placeholder="例：理貨部 / 進貨組" oninput="clearErr(this)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact">聯絡方式 <span class="opt-pill">選填</span></label>
+              <input type="text" id="contact" class="form-control" placeholder="手機、分機或 Email，方便職安人員與您確認細節">
+            </div>
           </div>
-        </div>
+        </section>
 
-        <!-- 選擇「其他區域」時展開 -->
-        <div id="otherSiteWrap" class="form-group hidden">
-          <label class="form-label">請手動填入明確地點<span class="required">*</span></label>
-          <input type="text" id="otherSite" class="form-control" placeholder="例：戶外停車場、警衛室、吸菸區、二樓辦公室">
-        </div>
-
-        <!-- 急迫性 -->
-        <div class="form-group">
-          <label class="form-label">急迫性程度<span class="required">*</span></label>
-          <div class="urgency-group">
-            <button type="button" class="urgency-card active-normal" id="urgNormal" onclick="setUrgency('一般建議')">📋 一般建議</button>
-            <button type="button" class="urgency-card" id="urgHigh" onclick="setUrgency('高風險立即危害')">🚨 高風險立即危害</button>
+        <!-- 卡片 2：廠區與事件性質 -->
+        <section class="section-card">
+          <div class="section-head">
+            <span class="step-num">02</span>
+            <div class="section-title-wrap">
+              <h2>廠區與議題性質</h2>
+              <small>快速點選發生廠區、緊急程度與議題分類</small>
+            </div>
           </div>
-        </div>
 
-        <!-- 人事時地物結構化填報專區 -->
-        <div class="w5-panel">
-          <div class="w5-header">
-            <span>📌 狀況描述（請依「人、事、時、地、物」填寫）</span>
-            <small>標示 * 為必填，其餘可視情況填寫</small>
+          <div class="form-group" id="siteGroup">
+            <label class="form-label">發生廠區／區域 <span class="req">*</span></label>
+            <div class="choice-grid-3">
+              <button type="button" class="choice-btn site-opt" data-val="安南一倉" onclick="setSite('安南一倉')">安南一倉</button>
+              <button type="button" class="choice-btn site-opt" data-val="安南二倉" onclick="setSite('安南二倉')">安南二倉</button>
+              <button type="button" class="choice-btn site-opt" data-val="安南三倉" onclick="setSite('安南三倉')">安南三倉</button>
+              <button type="button" class="choice-btn site-opt" data-val="永康倉" onclick="setSite('永康倉')">永康倉</button>
+              <button type="button" class="choice-btn site-opt" data-val="其他區域" onclick="setSite('其他區域')">其他區域</button>
+            </div>
+          </div>
+
+          <div id="otherSiteWrap" class="form-group hidden">
+            <label class="form-label" for="otherSite">請填入其他區域名稱 <span class="req">*</span></label>
+            <input type="text" id="otherSite" class="form-control" placeholder="例：戶外停車場、警衛室、吸菸區、二樓辦公室" oninput="clearErr(this)">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">急迫性程度 <span class="req">*</span></label>
+            <div class="choice-grid-2">
+              <button type="button" class="urg-btn active-normal" id="urgNormal" onclick="setUrgency('一般建議')">
+                <span class="urg-icon">📋</span>
+                <span>
+                  <span class="urg-title">一般建議</span>
+                  <span class="urg-desc">常規改善與預防</span>
+                </span>
+              </button>
+              <button type="button" class="urg-btn" id="urgHigh" onclick="setUrgency('高風險立即危害')">
+                <span class="urg-icon">🚨</span>
+                <span>
+                  <span class="urg-title">高風險危害</span>
+                  <span class="urg-desc">須立即排除風險</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" id="categoryGroup">
+            <label class="form-label">議題分類 <span class="req">*</span></label>
+            <div class="choice-grid-3">
+              <button type="button" class="choice-btn cat-opt" data-val="環境與設備危害" onclick="setCategory('環境與設備危害')">🏢 環境與設備危害</button>
+              <button type="button" class="choice-btn cat-opt" data-val="搬運機具與動線安全" onclick="setCategory('搬運機具與動線安全')">🚜 搬運機具與動線</button>
+              <button type="button" class="choice-btn cat-opt" data-val="個人防護具建議" onclick="setCategory('個人防護具建議')">🦺 個人防護具建議</button>
+              <button type="button" class="choice-btn cat-opt" data-val="消防與緊急應變" onclick="setCategory('消防與緊急應變')">🧯 消防與緊急應變</button>
+              <button type="button" class="choice-btn cat-opt" data-val="優良安全表揚" onclick="setCategory('優良安全表揚')">⭐ 優良安全表揚</button>
+              <button type="button" class="choice-btn cat-opt" data-val="其他建議" onclick="setCategory('其他建議')">💬 其他建議</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 3：人事時地物描述 -->
+        <section class="section-card">
+          <div class="section-head">
+            <span class="step-num">03</span>
+            <div class="section-title-wrap">
+              <h2>現場狀況描述（人、事、時、地、物）</h2>
+              <small>標示 * 為必填，其餘欄位依現場狀況自由填寫</small>
+            </div>
           </div>
 
           <div class="grid-2 form-group">
             <div>
-              <label class="form-label">👤 人（相關人員／對象）<span class="opt-tag">選填</span></label>
+              <label class="form-label" for="whereInput">
+                <span class="w5-tag">地</span> 確切位置 <span class="req">*</span>
+              </label>
+              <input type="text" id="whereInput" class="form-control" placeholder="例：3 號碼頭、B 區貨架走道" oninput="clearErr(this)">
+            </div>
+            <div>
+              <label class="form-label" for="whenInput">
+                <span class="w5-tag opt">時</span> 發生時間／時段 <span class="opt-pill">選填</span>
+              </label>
+              <input type="text" id="whenInput" class="form-control" placeholder="例：12/21 上午 10:30、夜班">
+              <div class="quick-pills">
+                <button type="button" class="mini-pill primary-pill" onclick="fillCurrentTime()">⏱️ 現在時間</button>
+                <button type="button" class="mini-pill" onclick="setQuickTime('早班時段')">早班</button>
+                <button type="button" class="mini-pill" onclick="setQuickTime('中班時段')">中班</button>
+                <button type="button" class="mini-pill" onclick="setQuickTime('夜班時段')">夜班</button>
+                <button type="button" class="mini-pill" onclick="setQuickTime('日常作業皆發生')">日常作業</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label class="form-label" for="whoInput">
+                <span class="w5-tag opt">人</span> 相關人員／對象 <span class="opt-pill">選填</span>
+              </label>
               <input type="text" id="whoInput" class="form-control" placeholder="例：理貨組同仁、外部司機（無則免填）">
             </div>
             <div>
-              <div class="label-row">
-                <label class="form-label">⏰ 時（發生日期／時段）<span class="opt-tag">選填</span></label>
-                <button type="button" class="btn-now" onclick="fillCurrentTime()">⏱️ 帶入現在時間</button>
+              <label class="form-label" for="whatInput">
+                <span class="w5-tag opt">物</span> 涉及設備／機具／貨物 <span class="opt-pill">選填</span>
+              </label>
+              <input type="text" id="whatInput" class="form-control" placeholder="例：5 號電拖、伸縮輸送帶、棧板">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="eventInput">
+              <span class="w5-tag">事</span> 事件經過、危害狀況與改善建議 <span class="req">*</span>
+            </label>
+            <textarea id="eventInput" class="form-control" placeholder="請詳述現場看到的異常狀況、潛在風險，或您建議的改善做法..." oninput="clearErr(this)"></textarea>
+          </div>
+
+          <div class="form-group">
+            <div class="m5-wrap">
+              <label class="form-label" style="font-size: 13px; margin-bottom: 8px;">
+                🏷️ 相關安全面向 <span class="opt-pill">選填・可複選</span>
+              </label>
+              <div class="guide-chips">
+                <button type="button" class="chip-btn" data-tag="【人-人員行為／防護具】" onclick="toggle5M(this)">👤 人（行為／防護具）</button>
+                <button type="button" class="chip-btn" data-tag="【機-機具設備】" onclick="toggle5M(this)">🚜 機（機具／堆高機）</button>
+                <button type="button" class="chip-btn" data-tag="【料-貨物堆疊／包材】" onclick="toggle5M(this)">📦 料（貨物／包材）</button>
+                <button type="button" class="chip-btn" data-tag="【法-作業流程／SOP】" onclick="toggle5M(this)">📋 法（流程／SOP）</button>
+                <button type="button" class="chip-btn" data-tag="【環-現場環境／動線】" onclick="toggle5M(this)">🏢 環（環境／照明動線）</button>
               </div>
-              <input type="text" id="whenInput" class="form-control" placeholder="例：12/21 上午 10:30、夜班、日常作業">
             </div>
           </div>
+        </section>
 
-          <div class="grid-2 form-group">
-            <div>
-              <label class="form-label">📍 地（確切位置）<span class="required">*</span></label>
-              <input type="text" id="whereInput" class="form-control" placeholder="例：3 號碼頭、B 區貨架走道、包裝線 2 號桌">
-            </div>
-            <div>
-              <label class="form-label">📦 物（涉及設備／機具／貨物）<span class="opt-tag">選填</span></label>
-              <input type="text" id="whatInput" class="form-control" placeholder="例：5 號電拖、伸縮輸送帶、棧板堆疊">
+        <!-- 卡片 4：佐證上傳與送出 -->
+        <section class="section-card">
+          <div class="section-head">
+            <span class="step-num">04</span>
+            <div class="section-title-wrap">
+              <h2>現場佐證與確認送出</h2>
+              <small>附上現場照片有助於職安人員更快速定位與改善</small>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">📝 事（事件經過／危害狀況與改善建議）<span class="required">*</span></label>
-            <textarea id="eventInput" class="form-control" placeholder="請詳述現場看到的異常狀況、潛在風險或您的具體改善建議..."></textarea>
-          </div>
-
-          <div class="form-group">
-            <div class="guide-hint">🏷️ 相關安全面向（選填，可複選點擊，供職安室統計分類）：</div>
-            <div class="guide-chips">
-              <button type="button" class="chip-btn" data-tag="【人-人員行為／防護具】" onclick="toggle5M(this)">👤 人（人員／防護具）</button>
-              <button type="button" class="chip-btn" data-tag="【機-機具設備】" onclick="toggle5M(this)">🚜 機（機具／堆高機）</button>
-              <button type="button" class="chip-btn" data-tag="【料-貨物堆疊／包材】" onclick="toggle5M(this)">📦 料（貨物／包材）</button>
-              <button type="button" class="chip-btn" data-tag="【法-作業流程／SOP】" onclick="toggle5M(this)">📋 法（流程／SOP）</button>
-              <button type="button" class="chip-btn" data-tag="【環-現場環境／動線】" onclick="toggle5M(this)">🏢 環（環境／照明動線）</button>
+            <div class="label-between">
+              <label class="form-label">上傳佐證照片或文件 <span class="opt-pill">選填・最多 5 個</span></label>
+              <span id="fileCountBadge" style="font-size: 12.5px; font-weight: 800; color: var(--primary);">0 / 5</span>
             </div>
-          </div>
-        </div>
-
-        <!-- 佐證上傳 -->
-        <div class="form-group">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <label class="form-label" style="margin:0;">上傳佐證照片或文件（選填，最多 5 個檔案）</label>
-            <span id="fileCountBadge" style="font-size:12px;font-weight:700;color:var(--primary);">0 / 5 個</span>
-          </div>
-          <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-            <div style="font-size: 26px;">📷 📎</div>
-            <div style="font-weight: 600; color: var(--primary); margin-top: 4px;">點擊拍照、選取多張照片或上傳文件</div>
-            <div class="upload-hint">可一次多選或分次點擊繼續加入（支援照片自動壓縮及 PDF/Word/Excel，單檔上限 8MB）</div>
-          </div>
-          <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles(this.files)">
-          <div id="fileList" class="file-list"></div>
-        </div>
-
-        <!-- 自訂查詢帳密（關閉查詢時自動隱藏） -->
-        <div class="auth-box hidden" id="authBox">
-          <label class="form-label" style="margin-bottom: 4px;">🔑 設定自訂查詢帳密（選填，防忘記案件查詢碼）</label>
-          <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px;">
-            若擔心遺失查詢碼，可自訂一組帳號密碼（密碼將加密儲存），未來可用此帳密一次查詢名下所有案件進度。
-          </div>
-          <div class="grid-2">
-            <div>
-              <input type="text" id="queryAccount" class="form-control" placeholder="自訂帳號／代號（至少 4 碼）" oninput="checkPasswordLive()">
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+              <div class="upload-icon-circle">📷</div>
+              <div class="upload-title">點擊拍照、選取多張照片或上傳文件</div>
+              <div class="upload-hint">可分次加入・照片自動壓縮，另支援 PDF / Word / Excel（單檔上限 8MB）</div>
             </div>
-            <div>
-              <input type="password" id="queryPassword" class="form-control" placeholder="自訂密碼（至少 6 碼，含英數）" oninput="checkPasswordLive()">
-            </div>
+            <input type="file" id="fileInput" class="hidden" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles(this.files)">
+            <div id="fileList" class="file-list"></div>
           </div>
-          <div id="pwdStatus" class="pwd-status"></div>
-        </div>
 
-        <!-- 內部使用與法規聲明 -->
-        <div class="legal-box">
-          <details>
-            <summary>📜 內部使用與法規聲明（請詳閱）</summary>
-            <div class="legal-content">
-              <ol>
-                <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
-                <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證與改善追蹤」之特定目的使用，絕不外洩或挪作他用。</li>
-                <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
-              </ol>
+          <!-- 自訂查詢帳密（關閉查詢時自動隱藏） -->
+          <div class="auth-box hidden" id="authBox">
+            <label class="form-label" style="margin-bottom: 4px;">🔑 設定自訂查詢帳密 <span class="opt-pill">選填</span></label>
+            <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 12px;">
+              擔心遺失查詢碼時可自訂帳密（密碼加密儲存），日後可直接查詢名下所有案件進度。
             </div>
-          </details>
-          <label class="agree-label">
-            <input type="checkbox" id="agreeCheck">
-            <span>我已閱讀並同意上述【內部使用與法規聲明】<span class="required">*</span></span>
-          </label>
-        </div>
+            <div class="grid-2">
+              <input type="text" id="queryAccount" class="form-control" placeholder="自訂帳號／代號（至少 4 碼）" oninput="checkPasswordLive(); clearErr(this)">
+              <input type="password" id="queryPassword" class="form-control" placeholder="自訂密碼（至少 6 碼，含英數）" oninput="checkPasswordLive(); clearErr(this)">
+            </div>
+            <div id="pwdStatus" class="pwd-status"></div>
+          </div>
 
-        <button type="submit" id="submitBtn" class="btn-primary">送出職安意見</button>
+          <!-- 內部使用與法規聲明 -->
+          <div class="legal-box" id="legalBox">
+            <details>
+              <summary>📜 內部使用與法規聲明（請詳閱）</summary>
+              <div class="legal-content">
+                <ol>
+                  <li><strong>限內部使用規範：</strong>本系統僅限於蝦皮各倉別作業之同仁（含正職、長派、臨派人員）針對職業安全衛生議題進行反映，請勿將本網址外流或轉貼至外部公開平台。</li>
+                  <li><strong>個人資料保護聲明：</strong>依《個人資料保護法》規定，若您選擇「不記名」，系統絕不記錄您的 Google 帳號或任何個人識別資訊；若您選擇「記名」，所填寫之姓名、單位與聯絡方式僅供職安單位作為「案件查證與改善追蹤」之特定目的使用，絕不外洩或挪作他用。</li>
+                  <li><strong>提報權益與法律責任：</strong>依《職業安全衛生法》精神，公司鼓勵同仁主動反映安全疑慮，絕不因善意提報行為對您進行任何不利處分。請秉持客觀事實描述並提供相關佐證，切勿惡意捏造、進行人身攻擊、誹謗，或上傳與職安無關之公司營業秘密與他人隱私影像，以免觸犯《刑法》妨害名譽或相關保密法規。</li>
+                </ol>
+              </div>
+            </details>
+            <label class="agree-label">
+              <input type="checkbox" id="agreeCheck" onchange="clearErr(document.getElementById('legalBox'))">
+              <span>我已閱讀並同意上述【內部使用與法規聲明】<span class="req">*</span></span>
+            </label>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn-primary">送出職安意見</button>
+        </section>
       </form>
     </div>
 
     <!-- ================= 分頁 2：進度查詢（關閉查詢時自動隱藏） ================= -->
-    <div id="viewQuery" class="card hidden">
-      <div class="sub-tabs">
-        <button type="button" class="sub-tab-btn active" id="qModeCode" onclick="switchQueryMode('code')">🔍 依案件查詢碼</button>
-        <button type="button" class="sub-tab-btn" id="qModeAuth" onclick="switchQueryMode('auth')">🔑 依自訂帳密</button>
+    <div id="viewQuery" class="section-card hidden">
+      <div class="section-head">
+        <span class="step-num">🔍</span>
+        <div class="section-title-wrap">
+          <h2>案件處理進度查詢</h2>
+          <small>使用案件查詢碼或自訂帳密即時追蹤改善回覆</small>
+        </div>
+      </div>
+
+      <div class="segmented" style="margin-bottom: 16px;">
+        <button type="button" class="seg-btn active" id="qModeCode" onclick="switchQueryMode('code')">依案件查詢碼</button>
+        <button type="button" class="seg-btn" id="qModeAuth" onclick="switchQueryMode('auth')">依自訂帳密</button>
       </div>
 
       <div id="qPanelCode" class="form-group">
-        <label class="form-label">請輸入您的案件查詢碼</label>
+        <label class="form-label" for="queryInput">案件查詢碼</label>
         <div class="search-bar">
-          <input type="text" id="queryInput" class="form-control" placeholder="例：ESH-20261209-A3F9">
+          <input type="text" id="queryInput" class="form-control" placeholder="例：ESH-20261221-A3F9">
           <button type="button" id="queryCodeBtn" class="btn-primary" onclick="handleQueryByCode()">查詢</button>
         </div>
       </div>
 
       <div id="qPanelAuth" class="form-group hidden">
-        <label class="form-label">請輸入您填報時設定的查詢帳密</label>
-        <div class="grid-2" style="margin-bottom: 10px;">
+        <label class="form-label">填報時設定的自訂查詢帳密</label>
+        <div class="grid-2" style="margin-bottom: 12px;">
           <input type="text" id="qAccInput" class="form-control" placeholder="查詢帳號">
           <input type="password" id="qPwdInput" class="form-control" placeholder="查詢密碼">
         </div>
@@ -645,19 +1004,19 @@
       </div>
 
       <div id="queryResultList"></div>
-      <div id="queryError" class="hidden" style="color: var(--danger); font-size: 14px; text-align: center; padding: 16px 0;"></div>
+      <div id="queryError" class="hidden" style="color: var(--danger); font-size: 14px; text-align: center; padding: 16px 0; font-weight: 600;"></div>
     </div>
-  </div>
+  </main>
 
   <!-- 送出成功彈窗 -->
   <div id="successModal" class="modal-backdrop">
     <div class="modal">
-      <div style="font-size: 42px;">✅</div>
-      <h3 style="margin: 8px 0 8px;">意見已成功送出！</h3>
+      <div style="font-size: 46px; line-height: 1;">✅</div>
+      <h3 style="margin: 12px 0 8px; font-size: 20px;">意見已成功送出！</h3>
 
       <!-- 模式 A：關閉查詢時（純收件確認） -->
       <div id="modalSimpleWrap">
-        <p style="font-size: 14px; color: var(--text-sub); margin: 0 0 18px; line-height: 1.6;">
+        <p style="font-size: 14px; color: var(--text-sub); margin: 0 0 20px; line-height: 1.65;">
           感謝您的寶貴回饋！職安單位已收到您提交的意見，將儘速進行現場檢視與評估處理。
         </p>
         <button type="button" class="btn-primary" onclick="closeModal()">確定並返回</button>
@@ -668,7 +1027,7 @@
         <p style="font-size: 13.5px; color: var(--text-sub); margin: 0;">請截圖或複製下方查詢碼，以便隨時追蹤處理進度：</p>
         <div class="case-code-box" id="modalCaseId"></div>
         <button type="button" class="btn-primary" onclick="copyCaseId()" style="margin-bottom: 10px;">📋 一鍵複製查詢碼</button>
-        <button type="button" onclick="closeModal()" style="width: 100%; background: #EEEEEE; color: #333; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer;">關閉並返回</button>
+        <button type="button" onclick="closeModal()" style="width: 100%; background: #F1F5F9; color: #334155; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit;">關閉並返回</button>
       </div>
     </div>
   </div>
@@ -678,7 +1037,7 @@
     <div class="photo-modal">
       <div class="photo-modal-header">
         <span id="photoModalTitle">🖼️ 改善後佐證照片</span>
-        <button type="button" onclick="closePhotoModal()" style="background:#F3F4F6;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+        <button type="button" onclick="closePhotoModal()" style="background:#F1F5F9;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-family:inherit;">✕ 關閉</button>
       </div>
       <div class="photo-modal-body">
         <div id="photoLoading" style="color:#FFFFFF;font-size:14px;margin:auto;">⏳ 照片載入中，請稍候...</div>
@@ -694,6 +1053,8 @@
     let replyFeatureEnabled = false;
     let currentMode = '不記名';
     let currentIdentity = '';
+    let currentSite = '';
+    let currentCategory = '';
     let currentUrgency = '一般建議';
     let attachedFiles = [];
     const MAX_FILES = 5;
@@ -714,7 +1075,6 @@
       return await res.json();
     }
 
-    // 載入時向後端讀取「進度查詢與回覆」開關狀態
     async function initPublicConfig() {
       try {
         const res = await callGasApi({ action: 'getConfig' });
@@ -732,7 +1092,7 @@
       document.getElementById('authBox').classList.toggle('hidden', !replyFeatureEnabled);
       document.getElementById('headerSub').textContent = replyFeatureEnabled
         ? '安全由你我守護・支援匿名填報與即時進度追蹤'
-        : '安全由你我守護・支援匿名填報';
+        : '安全由你我守護・支援匿名安心反映';
       document.getElementById('privacyBadge').innerHTML = replyFeatureEnabled
         ? '🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號，送出後將提供「案件查詢碼」供您追蹤回覆。'
         : '🔒 <strong>匿名保護已開啟</strong>：系統不會記錄您的 Google 帳號或任何個人識別資訊，請安心反映現場安全議題。';
@@ -743,12 +1103,17 @@
 
     document.addEventListener('DOMContentLoaded', initPublicConfig);
 
+    function clearErr(el) {
+      if (el) el.classList.remove('field-error');
+    }
+
     function focusField(el, msg) {
       alert(msg);
       if (el) {
+        el.classList.add('field-error');
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (typeof el.focus === 'function') {
-          setTimeout(() => el.focus(), 250);
+        if (typeof el.focus === 'function' && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+          setTimeout(() => el.focus(), 260);
         }
       }
     }
@@ -781,21 +1146,39 @@
 
     function setIdentity(val) {
       currentIdentity = val;
+      clearErr(document.getElementById('identityGroup'));
       document.querySelectorAll('.identity-opt').forEach(el => {
         el.classList.toggle('active', el.dataset.val === val);
       });
     }
 
-    function toggleOtherSite() {
-      const isOther = document.getElementById('site').value === '其他區域';
+    function setSite(val) {
+      currentSite = val;
+      clearErr(document.getElementById('siteGroup'));
+      document.querySelectorAll('.site-opt').forEach(el => {
+        el.classList.toggle('active', el.dataset.val === val);
+      });
+      const isOther = val === '其他區域';
       document.getElementById('otherSiteWrap').classList.toggle('hidden', !isOther);
-      if (!isOther) document.getElementById('otherSite').value = '';
+      if (!isOther) {
+        const el = document.getElementById('otherSite');
+        el.value = '';
+        clearErr(el);
+      }
+    }
+
+    function setCategory(val) {
+      currentCategory = val;
+      clearErr(document.getElementById('categoryGroup'));
+      document.querySelectorAll('.cat-opt').forEach(el => {
+        el.classList.toggle('active', el.dataset.val === val);
+      });
     }
 
     function setUrgency(level) {
       currentUrgency = level;
-      document.getElementById('urgNormal').className = 'urgency-card' + (level === '一般建議' ? ' active-normal' : '');
-      document.getElementById('urgHigh').className = 'urgency-card' + (level === '高風險立即危害' ? ' active-high' : '');
+      document.getElementById('urgNormal').className = 'urg-btn' + (level === '一般建議' ? ' active-normal' : '');
+      document.getElementById('urgHigh').className = 'urg-btn' + (level === '高風險立即危害' ? ' active-high' : '');
     }
 
     function fillCurrentTime() {
@@ -803,6 +1186,13 @@
       const pad = n => String(n).padStart(2, '0');
       const formatted = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       document.getElementById('whenInput').value = formatted;
+    }
+
+    function setQuickTime(label) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      document.getElementById('whenInput').value = (label === '日常作業皆發生') ? label : `${today} ${label}`;
     }
 
     function toggle5M(btn) {
@@ -900,7 +1290,7 @@
     }
 
     function renderFileList() {
-      document.getElementById('fileCountBadge').textContent = `${attachedFiles.length} / ${MAX_FILES} 個`;
+      document.getElementById('fileCountBadge').textContent = `${attachedFiles.length} / ${MAX_FILES}`;
       const container = document.getElementById('fileList');
       container.innerHTML = '';
       attachedFiles.forEach((f, idx) => {
@@ -916,6 +1306,7 @@
 
     async function handleSubmit(e) {
       e.preventDefault();
+      document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
 
       if (!currentIdentity) {
         return focusField(document.getElementById('identityGroup'), '請先選擇您的「身分別」。');
@@ -932,22 +1323,19 @@
         }
       }
 
-      const siteEl = document.getElementById('site');
-      if (!siteEl.value) {
-        return focusField(siteEl, '請選擇「發生廠區／區域」。');
+      if (!currentSite) {
+        return focusField(document.getElementById('siteGroup'), '請點選「發生廠區／區域」。');
       }
 
       const otherSiteEl = document.getElementById('otherSite');
-      if (siteEl.value === '其他區域' && !otherSiteEl.value.trim()) {
-        return focusField(otherSiteEl, '選擇「其他區域」時，請手動填入明確地點。');
+      if (currentSite === '其他區域' && !otherSiteEl.value.trim()) {
+        return focusField(otherSiteEl, '選擇「其他區域」時，請填入明確區域名稱。');
       }
 
-      const catEl = document.getElementById('category');
-      if (!catEl.value) {
-        return focusField(catEl, '請選擇「議題分類」。');
+      if (!currentCategory) {
+        return focusField(document.getElementById('categoryGroup'), '請點選「議題分類」。');
       }
 
-      // 人事時地物欄位驗證與組裝
       const whoVal = document.getElementById('whoInput').value.trim();
       const whenVal = document.getElementById('whenInput').value.trim();
       const whereEl = document.getElementById('whereInput');
@@ -960,7 +1348,7 @@
         return focusField(whereEl, '請填寫「地（確切位置）」。');
       }
       if (!eventVal) {
-        return focusField(eventEl, '請填寫「事（事件經過／危害狀況與改善建議）」。');
+        return focusField(eventEl, '請填寫「事（事件經過、危害狀況與改善建議）」。');
       }
 
       const contentLines = [];
@@ -992,7 +1380,7 @@
 
       const agreeEl = document.getElementById('agreeCheck');
       if (!agreeEl.checked) {
-        return focusField(agreeEl, '請先勾選同意【內部使用與法規聲明】。');
+        return focusField(document.getElementById('legalBox'), '請先勾選同意【內部使用與法規聲明】。');
       }
 
       const btn = document.getElementById('submitBtn');
@@ -1005,9 +1393,9 @@
         name: nameEl.value.trim(),
         dept: deptEl.value.trim(),
         contact: document.getElementById('contact').value.trim(),
-        site: siteEl.value,
+        site: currentSite,
         otherSite: otherSiteEl.value.trim(),
-        category: catEl.value,
+        category: currentCategory,
         urgency: currentUrgency,
         content: combinedContent,
         queryAccount: qAcc,
@@ -1032,9 +1420,11 @@
           clear5MTags();
           setMode('不記名');
           setIdentity('');
+          setSite('');
+          setCategory('');
           setUrgency('一般建議');
-          toggleOtherSite();
           document.getElementById('pwdStatus').textContent = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           alert(res.message || '提交失敗，請重試。');
         }
@@ -1099,7 +1489,7 @@
       }
       listEl.innerHTML = res.list.map(d => {
         const isHigh = d.urgency === '高風險立即危害';
-        const urgStyle = isHigh ? 'background:#FEF2F2;color:#D93025;' : 'background:#FFF5F1;color:#EE4D2D;';
+        const urgStyle = isHigh ? 'background:#FEF2F2;color:#DC2626;' : 'background:#FFF5F2;color:#EE4D2D;';
         const s1 = 'done';
         const s2 = (d.status === '處理中' || d.status === '已結案') ? 'done' : '';
         const s3 = (d.status === '已結案') ? 'done-final' : '';
@@ -1109,14 +1499,14 @@
           const cntLabel = d.afterPhotoCount > 0 ? `（共 ${d.afterPhotoCount} 張）` : '';
           photoHtml = `<div style="margin-top:12px;"><button type="button" class="btn-photo-link" onclick="openAfterPhoto('${escapeHtml(d.caseId)}')">🖼️ 查看改善後佐證照片${cntLabel} →</button></div>`;
         } else if (d.afterPhotoUrl) {
-          photoHtml = `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`;
+          photoHtml = `<div style="margin-top:12px;"><a href="${escapeHtml(d.afterPhotoUrl)}" target="_blank" style="color:var(--primary);font-weight:700;font-size:14px;text-decoration:none;">🖼️ 查看改善後佐證照片 →</a></div>`;
         }
 
         return `
           <div class="case-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <strong style="font-size:16px;color:var(--primary);">${escapeHtml(d.caseId)}</strong>
-              <span style="font-size:12px;padding:3px 10px;border-radius:20px;font-weight:600;${urgStyle}">${escapeHtml(d.urgency)}</span>
+              <span style="font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700;${urgStyle}">${escapeHtml(d.urgency)}</span>
             </div>
             <div style="font-size:13px;color:var(--text-sub);margin-top:6px;">
               ${escapeHtml(d.submitTime)} ｜ ${escapeHtml(d.site)} ｜ ${escapeHtml(d.category)}
@@ -1126,7 +1516,7 @@
               <div class="step ${s2}"><div class="step-dot">2</div><div class="step-label">處理中</div></div>
               <div class="step ${s3}"><div class="step-dot">3</div><div class="step-label">已結案</div></div>
             </div>
-            <div style="font-size:14px;font-weight:600;">職安室處理回覆：</div>
+            <div style="font-size:14px;font-weight:700;">職安室處理回覆：</div>
             <div class="reply-box">${escapeHtml(d.reply)}</div>
             ${photoHtml}
           </div>
