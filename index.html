@@ -351,11 +351,33 @@
       transition: border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
       font-family: inherit;
     }
+    input[type="date"].form-control,
+    input[type="time"].form-control {
+      min-height: 46px;
+      display: block;
+      background: #FFFFFF;
+    }
     .form-control::placeholder { color: var(--text-muted); font-size: 14.5px; }
     .form-control:focus {
       border-color: var(--primary);
       background: #FFFFFF;
       box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.12);
+    }
+
+    /* 日期／時間點選展開盒 */
+    .datetime-picker-box {
+      margin-top: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .picker-sub-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
     }
 
     /* 一體式「事＋相關安全面向」複合輸入框 */
@@ -968,7 +990,7 @@
             </div>
           </div>
 
-          <!-- 2. 時（單排快選膠囊，點自訂才展開輸入框） -->
+          <!-- 2. 時（單排快選膠囊 ＋ 指定日期／時間點選器） -->
           <div class="form-group">
             <label class="form-label">
               <span class="w5-tag opt">時</span> 發生時間／時段 <span class="opt-pill">選填</span>
@@ -979,10 +1001,19 @@
               <button type="button" class="time-pill" data-mode="中班時段" onclick="setWhenMode('中班時段', this)">中班</button>
               <button type="button" class="time-pill" data-mode="夜班時段" onclick="setWhenMode('夜班時段', this)">夜班</button>
               <button type="button" class="time-pill" data-mode="日常作業皆發生" onclick="setWhenMode('日常作業皆發生', this)">日常常態</button>
-              <button type="button" class="time-pill" data-mode="custom" onclick="setWhenMode('custom', this)">✏️ 自訂時間</button>
+              <button type="button" class="time-pill" data-mode="custom" onclick="setWhenMode('custom', this)">📅 指定日期時間</button>
             </div>
-            <div id="whenCustomWrap" class="hidden" style="margin-top: 10px;">
-              <input type="text" id="whenInput" class="form-control" placeholder="請輸入日期或時段（例：12/20 下午 3 點）">
+            <div id="whenCustomWrap" class="datetime-picker-box hidden">
+              <div class="grid-2">
+                <div>
+                  <label class="picker-sub-label" for="whenDate">📆 發生日期</label>
+                  <input type="date" id="whenDate" class="form-control">
+                </div>
+                <div>
+                  <label class="picker-sub-label" for="whenTime">🕒 發生時間 <span class="opt-pill">選填</span></label>
+                  <input type="time" id="whenTime" class="form-control">
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1202,6 +1233,12 @@
     const MAX_FILES = 5;
     const MAX_DOC_MB = 8;
 
+    function getTodayStr() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
     async function callGasApi(bodyObj) {
       if (!GAS_API_URL || !GAS_API_URL.startsWith('http')) {
         throw new Error('系統尚未設定後端 API 網址，請聯繫管理員。');
@@ -1218,6 +1255,8 @@
     }
 
     async function initPublicConfig() {
+      const dateEl = document.getElementById('whenDate');
+      if (dateEl) dateEl.max = getTodayStr();
       try {
         const res = await callGasApi({ action: 'getConfig' });
         if (res && res.success) {
@@ -1350,7 +1389,10 @@
       const isCustom = mode === 'custom';
       document.getElementById('whenCustomWrap').classList.toggle('hidden', !isCustom);
       if (isCustom) {
-        setTimeout(() => document.getElementById('whenInput').focus(), 100);
+        const dateEl = document.getElementById('whenDate');
+        const today = getTodayStr();
+        dateEl.max = today;
+        if (!dateEl.value) dateEl.value = today;
       }
     }
 
@@ -1358,12 +1400,17 @@
       if (!selectedWhenMode) return '';
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const today = getTodayStr();
       if (selectedWhenMode === 'now') {
         return `${today} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       }
       if (selectedWhenMode === 'custom') {
-        return document.getElementById('whenInput').value.trim();
+        const d = document.getElementById('whenDate').value;
+        const t = document.getElementById('whenTime').value;
+        if (d && t) return `${d} ${t}`;
+        if (d) return d;
+        if (t) return `${today} ${t}`;
+        return '';
       }
       if (selectedWhenMode === '日常作業皆發生') {
         return '日常作業皆發生';
@@ -1391,7 +1438,6 @@
         const lines = val.split('\n');
         const idx = lines.findIndex(line => line.includes(tag));
         if (idx !== -1) {
-          // 若該列尚未填寫文字，再次點擊即可乾淨移除；若已打字則保留內容並將游標跳到該列尾端
           if (lines[idx].trim() === promptText.trim()) {
             lines.splice(idx, 1);
             ta.value = lines.join('\n').replace(/^\n+|\n+$/g, '');
@@ -1409,7 +1455,6 @@
         }
       }
 
-      // 換行帶入引導句，並將游標移至尾端方便直接打字
       const trimmedEnd = val.replace(/\s+$/, '');
       ta.value = trimmedEnd ? (trimmedEnd + '\n' + promptText) : promptText;
       sync5MChipsFromText();
@@ -1642,7 +1687,6 @@
         return focusField(whereEl, '請填寫「地（確切位置）」。');
       }
 
-      // 檢查扣除引導字樣後是否確實填寫內容
       let strippedEvent = eventVal;
       document.querySelectorAll('.chip-btn').forEach(btn => {
         if (btn.dataset.prompt) strippedEvent = strippedEvent.split(btn.dataset.prompt).join('');
