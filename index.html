@@ -382,6 +382,7 @@
       margin-bottom: 7px;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
     }
     .composer-textarea {
@@ -390,7 +391,7 @@
       outline: none;
       padding: 12px 14px;
       font-size: 16px;
-      min-height: 136px;
+      min-height: 142px;
       resize: vertical;
       line-height: 1.65;
       color: var(--text);
@@ -468,7 +469,7 @@
       box-shadow: 0 0 0 1px var(--primary);
     }
 
-    /* 5M 複選標籤 */
+    /* 5M 快速帶入標籤 */
     .guide-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip-btn {
       font-family: inherit;
@@ -483,7 +484,7 @@
       touch-action: manipulation;
       transition: all 0.15s;
     }
-    .chip-btn:hover { border-color: #CBD5E1; color: var(--text); }
+    .chip-btn:hover { border-color: var(--primary-border); color: var(--primary); background: var(--primary-soft); }
     .chip-btn.active {
       background: var(--primary);
       color: #FFFFFF;
@@ -940,7 +941,7 @@
           </div>
         </section>
 
-        <!-- 卡片 3：現場狀況描述（安全面向已併入「事」複合輸入框） -->
+        <!-- 卡片 3：現場狀況描述 -->
         <section class="section-card">
           <div class="section-head">
             <span class="step-num">03</span>
@@ -985,7 +986,7 @@
             </div>
           </div>
 
-          <!-- 3. 事（已併入「相關安全面向」標籤工具列的一體式輸入框） -->
+          <!-- 3. 事（點擊上方安全面向標籤即可快速帶入下方文字框） -->
           <div class="form-group">
             <label class="form-label" for="eventInput">
               <span class="w5-tag">事</span> 事件經過、危害狀況與改善建議 <span class="req">*</span>
@@ -993,17 +994,17 @@
             <div class="event-composer" id="eventComposer">
               <div class="composer-toolbar">
                 <div class="composer-toolbar-label">
-                  🏷️ 相關安全面向 <span class="opt-pill">選填・可複選</span>
+                  🏷️ 相關安全面向 <span class="opt-pill">選填・點擊快速帶入下方填寫</span>
                 </div>
                 <div class="guide-chips">
-                  <button type="button" class="chip-btn" data-tag="【人-人員行為／防護具】" onclick="toggle5M(this)">🦺 人員行為／防護具</button>
-                  <button type="button" class="chip-btn" data-tag="【機-機具設備】" onclick="toggle5M(this)">🚜 機具／堆高機</button>
-                  <button type="button" class="chip-btn" data-tag="【料-貨物堆疊／包材】" onclick="toggle5M(this)">📦 貨物／包材堆疊</button>
-                  <button type="button" class="chip-btn" data-tag="【法-作業流程／SOP】" onclick="toggle5M(this)">📋 作業流程／SOP</button>
-                  <button type="button" class="chip-btn" data-tag="【環-現場環境／動線】" onclick="toggle5M(this)">🏢 現場環境／動線</button>
+                  <button type="button" class="chip-btn" data-tag="【人-人員行為／防護具】" data-prompt="【人-人員行為／防護具】現場行為或防護具狀況：" onclick="toggle5M(this)">🦺 人員行為／防護具</button>
+                  <button type="button" class="chip-btn" data-tag="【機-機具設備】" data-prompt="【機-機具設備】異常設備與現象：" onclick="toggle5M(this)">🚜 機具／堆高機</button>
+                  <button type="button" class="chip-btn" data-tag="【料-貨物堆疊／包材】" data-prompt="【料-貨物堆疊／包材】堆疊或包材異常狀況：" onclick="toggle5M(this)">📦 貨物／包材堆疊</button>
+                  <button type="button" class="chip-btn" data-tag="【法-作業流程／SOP】" data-prompt="【法-作業流程／SOP】流程問題或建議調整：" onclick="toggle5M(this)">📋 作業流程／SOP</button>
+                  <button type="button" class="chip-btn" data-tag="【環-現場環境／動線】" data-prompt="【環-現場環境／動線】現場環境或動線危害：" onclick="toggle5M(this)">🏢 現場環境／動線</button>
                 </div>
               </div>
-              <textarea id="eventInput" class="composer-textarea" placeholder="請簡述看到了什麼異常？可能造成什麼危險？建議如何改善？&#10;例：3 號碼頭轉角棧板堆放過高，拖板車經過時看不到對向來車，建議淨空紅線區域並加裝廣角鏡。" oninput="clearErr(document.getElementById('eventComposer'))"></textarea>
+              <textarea id="eventInput" class="composer-textarea" placeholder="可點擊上方標籤快速帶入格式，或直接簡述異常狀況與改善建議...&#10;例：3 號碼頭轉角棧板堆放過高，拖板車經過時看不到對向來車，建議淨空紅線區域並加裝廣角鏡。" oninput="clearErr(document.getElementById('eventComposer')); sync5MChipsFromText()"></textarea>
             </div>
           </div>
 
@@ -1370,12 +1371,50 @@
       return `${today} ${selectedWhenMode}`;
     }
 
-    function toggle5M(btn) { btn.classList.toggle('active'); }
+    /* ================= 5M 標籤快速帶入與輸入框雙向同步 ================= */
+    function sync5MChipsFromText() {
+      const val = document.getElementById('eventInput').value;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        const tag = btn.dataset.tag;
+        btn.classList.toggle('active', Boolean(tag && val.includes(tag)));
+      });
+    }
 
-    function getSelected5MTags() {
-      return Array.from(document.querySelectorAll('.chip-btn.active'))
-        .map(el => el.dataset.tag)
-        .filter(Boolean);
+    function toggle5M(btn) {
+      const ta = document.getElementById('eventInput');
+      const tag = btn.dataset.tag;
+      const promptText = btn.dataset.prompt || tag;
+      clearErr(document.getElementById('eventComposer'));
+
+      const val = ta.value;
+      if (val.includes(tag)) {
+        const lines = val.split('\n');
+        const idx = lines.findIndex(line => line.includes(tag));
+        if (idx !== -1) {
+          // 若該列尚未填寫文字，再次點擊即可乾淨移除；若已打字則保留內容並將游標跳到該列尾端
+          if (lines[idx].trim() === promptText.trim()) {
+            lines.splice(idx, 1);
+            ta.value = lines.join('\n').replace(/^\n+|\n+$/g, '');
+            sync5MChipsFromText();
+            ta.focus();
+            return;
+          }
+          let pos = 0;
+          for (let i = 0; i <= idx; i++) {
+            pos += lines[i].length + (i < idx ? 1 : 0);
+          }
+          ta.focus();
+          ta.setSelectionRange(pos, pos);
+          return;
+        }
+      }
+
+      // 換行帶入引導句，並將游標移至尾端方便直接打字
+      const trimmedEnd = val.replace(/\s+$/, '');
+      ta.value = trimmedEnd ? (trimmedEnd + '\n' + promptText) : promptText;
+      sync5MChipsFromText();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
     }
 
     function clear5MTags() {
@@ -1602,8 +1641,15 @@
       if (!whereVal) {
         return focusField(whereEl, '請填寫「地（確切位置）」。');
       }
-      if (!eventVal) {
-        return focusField(document.getElementById('eventComposer'), '請填寫「事（事件經過、危害狀況與改善建議）」。', eventEl);
+
+      // 檢查扣除引導字樣後是否確實填寫內容
+      let strippedEvent = eventVal;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        if (btn.dataset.prompt) strippedEvent = strippedEvent.split(btn.dataset.prompt).join('');
+        if (btn.dataset.tag) strippedEvent = strippedEvent.split(btn.dataset.tag).join('');
+      });
+      if (!eventVal || !strippedEvent.trim()) {
+        return focusField(document.getElementById('eventComposer'), '請填寫「事（事件經過、危害狀況與改善建議）」的實際說明內容。', eventEl);
       }
 
       const contentLines = [];
@@ -1611,12 +1657,7 @@
       if (whenVal) contentLines.push(`【時】${whenVal}`);
       contentLines.push(`【地】${whereVal}`);
       if (whatVal) contentLines.push(`【物】${whatVal}`);
-      contentLines.push(`【事】${eventVal}`);
-
-      const selected5M = getSelected5MTags();
-      if (selected5M.length > 0) {
-        contentLines.push(`【5M面向】${selected5M.join(' ')}`);
-      }
+      contentLines.push(`【事】\n${eventVal}`);
       const combinedContent = contentLines.join('\n');
 
       let qAcc = '';
