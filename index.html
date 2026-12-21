@@ -222,6 +222,24 @@
       border-radius: 99px;
     }
 
+    /* 快速帶入現在時間鈕 */
+    .btn-quick-now {
+      font-family: inherit;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: all 0.15s;
+    }
+    .btn-quick-now:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .btn-quick-now:active { transform: scale(0.96); }
+
     /* 分段切換鈕 */
     .segmented {
       display: grid;
@@ -364,9 +382,8 @@
       box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.12);
     }
 
-    /* 日期／時間點選展開盒 */
+    /* 日期／時間直接點選盒 */
     .datetime-picker-box {
-      margin-top: 10px;
       background: #F8FAFC;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -453,8 +470,7 @@
     }
     .w5-tag.opt { background: #64748B; }
 
-    .zone-pills, .time-pills { display: flex; flex-wrap: wrap; gap: 7px; }
-    .zone-pills { margin-top: 8px; }
+    .zone-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .zone-pill {
       font-family: inherit;
       border: 1px dashed #CBD5E1;
@@ -469,27 +485,6 @@
       transition: all 0.15s;
     }
     .zone-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-
-    .time-pill {
-      font-family: inherit;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      color: var(--text);
-      border-radius: 99px;
-      padding: 7px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: all 0.15s;
-    }
-    .time-pill:hover { border-color: #CBD5E1; background: #F8FAFC; }
-    .time-pill.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary);
-    }
 
     /* 5M 快速帶入標籤 */
     .guide-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -990,27 +985,22 @@
             </div>
           </div>
 
-          <!-- 2. 時（單排快選膠囊 ＋ 指定日期／時間點選器） -->
+          <!-- 2. 時（直接填選日期與時間，並附一鍵帶入現在時間） -->
           <div class="form-group">
-            <label class="form-label">
-              <span class="w5-tag opt">時</span> 發生時間／時段 <span class="opt-pill">選填</span>
-            </label>
-            <div class="time-pills">
-              <button type="button" class="time-pill" data-mode="now" onclick="setWhenMode('now', this)">⏱️ 剛剛／現在</button>
-              <button type="button" class="time-pill" data-mode="早班時段" onclick="setWhenMode('早班時段', this)">早班</button>
-              <button type="button" class="time-pill" data-mode="中班時段" onclick="setWhenMode('中班時段', this)">中班</button>
-              <button type="button" class="time-pill" data-mode="夜班時段" onclick="setWhenMode('夜班時段', this)">夜班</button>
-              <button type="button" class="time-pill" data-mode="日常作業皆發生" onclick="setWhenMode('日常作業皆發生', this)">日常常態</button>
-              <button type="button" class="time-pill" data-mode="custom" onclick="setWhenMode('custom', this)">📅 指定日期時間</button>
+            <div class="label-between">
+              <label class="form-label">
+                <span class="w5-tag opt">時</span> 發生日期與時間 <span class="opt-pill">選填</span>
+              </label>
+              <button type="button" class="btn-quick-now" onclick="fillCurrentDateTime()">⏱️ 帶入現在時間</button>
             </div>
-            <div id="whenCustomWrap" class="datetime-picker-box hidden">
+            <div class="datetime-picker-box">
               <div class="grid-2">
                 <div>
                   <label class="picker-sub-label" for="whenDate">📆 發生日期</label>
                   <input type="date" id="whenDate" class="form-control">
                 </div>
                 <div>
-                  <label class="picker-sub-label" for="whenTime">🕒 發生時間 <span class="opt-pill">選填</span></label>
+                  <label class="picker-sub-label" for="whenTime">🕒 發生時間</label>
                   <input type="time" id="whenTime" class="form-control">
                 </div>
               </div>
@@ -1227,7 +1217,6 @@
     let currentSite = '';
     let currentCategory = '';
     let currentUrgency = '一般建議';
-    let selectedWhenMode = '';
     let hasReadLegal = false;
     let attachedFiles = [];
     const MAX_FILES = 5;
@@ -1376,46 +1365,24 @@
       el.focus();
     }
 
-    function setWhenMode(mode, btn) {
-      if (selectedWhenMode === mode) {
-        selectedWhenMode = '';
-        btn.classList.remove('active');
-        document.getElementById('whenCustomWrap').classList.add('hidden');
-        return;
-      }
-      selectedWhenMode = mode;
-      document.querySelectorAll('.time-pill').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      const isCustom = mode === 'custom';
-      document.getElementById('whenCustomWrap').classList.toggle('hidden', !isCustom);
-      if (isCustom) {
-        const dateEl = document.getElementById('whenDate');
-        const today = getTodayStr();
-        dateEl.max = today;
-        if (!dateEl.value) dateEl.value = today;
-      }
+    function fillCurrentDateTime() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateEl = document.getElementById('whenDate');
+      const timeEl = document.getElementById('whenTime');
+      const today = getTodayStr();
+      dateEl.max = today;
+      dateEl.value = today;
+      timeEl.value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     }
 
     function resolveWhenValue() {
-      if (!selectedWhenMode) return '';
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const today = getTodayStr();
-      if (selectedWhenMode === 'now') {
-        return `${today} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      }
-      if (selectedWhenMode === 'custom') {
-        const d = document.getElementById('whenDate').value;
-        const t = document.getElementById('whenTime').value;
-        if (d && t) return `${d} ${t}`;
-        if (d) return d;
-        if (t) return `${today} ${t}`;
-        return '';
-      }
-      if (selectedWhenMode === '日常作業皆發生') {
-        return '日常作業皆發生';
-      }
-      return `${today} ${selectedWhenMode}`;
+      const d = document.getElementById('whenDate').value;
+      const t = document.getElementById('whenTime').value;
+      if (d && t) return `${d} ${t}`;
+      if (d) return d;
+      if (t) return t;
+      return '';
     }
 
     /* ================= 5M 標籤快速帶入與輸入框雙向同步 ================= */
@@ -1758,9 +1725,6 @@
           attachedFiles = [];
           renderFileList();
           clear5MTags();
-          selectedWhenMode = '';
-          document.querySelectorAll('.time-pill').forEach(el => el.classList.remove('active'));
-          document.getElementById('whenCustomWrap').classList.add('hidden');
           resetLegalState();
           setMode('不記名');
           setIdentity('');
